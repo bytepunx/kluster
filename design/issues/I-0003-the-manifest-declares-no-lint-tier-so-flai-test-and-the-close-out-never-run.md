@@ -7,7 +7,7 @@ count: 1
 cost: 5m
 first_reported: 2026-12-09T17:07:36Z
 last_reported: 2026-12-09T17:07:36Z
-updated: 2026-12-09T17:07:36Z
+updated: 2026-12-09T17:16:09Z
 ---
 
 # I-0003 The manifest declares no lint tier, so flai test and the close-out never run make lint
@@ -22,3 +22,5 @@ Story: S-0002.
 S-0002's criterion 4 names make lint, but system-flow.yaml's tests have no golangci-lint tier, so neither flai test nor the close-out ran it; the agent ran make lint by hand (0 issues).
 
 ## Remediation
+
+Story S-0006 remediates this issue, created from it at 2026-12-09T17:16:09Z.

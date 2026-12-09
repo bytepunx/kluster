@@ -46,11 +46,6 @@ func (c *Cluster) Up(ctx context.Context, cfg provider.ClusterConfig, progress P
 		}
 	}
 
-	// A setting kluster cannot act on fails before anything is created.
-	if err := cfg.Validate(); err != nil {
-		return fmt.Errorf("validate cluster config: %w", err)
-	}
-
 	// ── resolve profiles/addons ──────────────────────────────────────────────────
 	// Pure validation against the static registries — no cluster access needed,
 	// so it happens before anything is created. An unknown profile/addon name or
@@ -61,6 +56,19 @@ func (c *Cluster) Up(ctx context.Context, cfg provider.ClusterConfig, progress P
 	if err != nil {
 		return fmt.Errorf("resolve profiles: %w", err)
 	}
+
+	// Each profile fills the settings its caller left unset, in profile
+	// order; then a setting kluster cannot act on fails before anything is
+	// created.
+	for _, name := range profileOrder {
+		if d, ok := c.profiles[name].(profile.ConfigDefaulter); ok {
+			cfg = d.ApplyDefaults(cfg)
+		}
+	}
+	if err := cfg.Validate(); err != nil {
+		return fmt.Errorf("validate cluster config: %w", err)
+	}
+
 	addonNames := c.collectAddons(profileOrder, cfg.Addons)
 	sortedAddons, err := c.topoSort(addonNames)
 	if err != nil {

@@ -14,6 +14,11 @@ type Profile interface {
 	Configure(ctx context.Context, cluster addon.ClusterHandle, cfg provider.ClusterConfig) error
 }
 
+// ConfigDefaulter is a Profile that fills the ClusterConfig fields its caller left unset.
+type ConfigDefaulter interface {
+	ApplyDefaults(cfg provider.ClusterConfig) provider.ClusterConfig
+}
+
 var registry = map[string]Profile{}
 
 func Register(p Profile) {

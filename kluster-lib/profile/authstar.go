@@ -23,6 +23,21 @@ func init() { Register(&AuthStarProfile{}) }
 
 func (*AuthStarProfile) Name() string { return "authstar" }
 
+// authStarPostgresResourcesPreset is the Postgres preset the authstar profile
+// uses when its caller sets none: the chart's own nano preset is too small
+// for AuthStar's services, and its integration tests time out against it.
+const authStarPostgresResourcesPreset = "small"
+
+var _ ConfigDefaulter = (*AuthStarProfile)(nil)
+
+// ApplyDefaults sets the Postgres resources preset to small when it is unset.
+func (*AuthStarProfile) ApplyDefaults(cfg provider.ClusterConfig) provider.ClusterConfig {
+	if cfg.PostgresResourcesPreset == "" {
+		cfg.PostgresResourcesPreset = authStarPostgresResourcesPreset
+	}
+	return cfg
+}
+
 // RequiresProfiles depends on "signet" for secrets/config, which transitively
 // depends on "spire" for workload identity.
 func (*AuthStarProfile) RequiresProfiles() []string { return []string{"signet"} }

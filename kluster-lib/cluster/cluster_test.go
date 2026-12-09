@@ -268,3 +268,46 @@ func TestUp_UnknownAddonFailsBeforeClusterCreate(t *testing.T) {
 		t.Error("provider.Create was called despite unresolvable addon list — validation should happen first")
 	}
 }
+
+// presetProfile is a fakeProfile that defaults the Postgres preset.
+type presetProfile struct {
+	fakeProfile
+	preset string
+}
+
+func (p *presetProfile) ApplyDefaults(cfg provider.ClusterConfig) provider.ClusterConfig {
+	if cfg.PostgresResourcesPreset == "" {
+		cfg.PostgresResourcesPreset = p.preset
+	}
+	return cfg
+}
+
+func TestUp_InvalidPostgresPresetFailsBeforeClusterCreate(t *testing.T) {
+	fp := &fakeProvider{}
+	c := &Cluster{provider: fp, addons: make(map[string]addon.Addon), profiles: make(map[string]profile.Profile)}
+	c.profiles["spire"] = &fakeProfile{name: "spire"}
+
+	err := c.Up(context.Background(), provider.ClusterConfig{Name: "t1", Profiles: []string{"spire"}, PostgresResourcesPreset: "huge"}, nil)
+	if err == nil {
+		t.Fatal("expected error for invalid postgres preset, got nil")
+	}
+	if fp.created {
+		t.Error("provider.Create was called despite an invalid postgres preset")
+	}
+}
+
+func TestUp_ProfileDefaultsAreAppliedBeforeValidation(t *testing.T) {
+	// A profile's default goes through the same validation as the caller's
+	// value: an invalid default must fail before anything is created.
+	fp := &fakeProvider{}
+	c := &Cluster{provider: fp, addons: make(map[string]addon.Addon), profiles: make(map[string]profile.Profile)}
+	c.profiles["p"] = &presetProfile{fakeProfile: fakeProfile{name: "p"}, preset: "huge"}
+
+	err := c.Up(context.Background(), provider.ClusterConfig{Name: "t1", Profiles: []string{"p"}}, nil)
+	if err == nil {
+		t.Fatal("expected the profile's invalid default to fail validation, got nil")
+	}
+	if fp.created {
+		t.Error("provider.Create was called despite an invalid profile default")
+	}
+}

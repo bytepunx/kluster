@@ -38,11 +38,18 @@ type Entry struct {
 	GithubRepo string // "owner/repo" (SourceGithubRelease only)
 }
 
+// spireHardenedRepoURL is SPIFFE's maintained chart repository. The older
+// https://spiffe.github.io/helm-charts stopped at spire 0.13.0 (SPIRE 1.7.2).
+const spireHardenedRepoURL = "https://spiffe.github.io/helm-charts-hardened"
+
 // Catalog lists every chart/release kluster manages, in display order.
 // Each unique RepoURL is fetched only once during a Fetch call.
 var Catalog = []Entry{
 	{Addon: "cert-manager", RepoURL: "https://charts.jetstack.io", ChartName: "cert-manager"},
-	{Addon: "spire", RepoURL: "https://spiffe.github.io/helm-charts", ChartName: "spire"},
+	// spire-crds is installed before spire: the hardened charts ship the
+	// SPIRE CRDs as a separate chart.
+	{Addon: "spire-crds", RepoURL: spireHardenedRepoURL, ChartName: "spire-crds"},
+	{Addon: "spire", RepoURL: spireHardenedRepoURL, ChartName: "spire"},
 	{Addon: "traefik", RepoURL: "https://traefik.github.io/charts", ChartName: "traefik"},
 	{Addon: "argocd", RepoURL: "https://argoproj.github.io/argo-helm", ChartName: "argo-cd"},
 	{Addon: "rabbitmq", RepoURL: "https://charts.bitnami.com/bitnami", ChartName: "rabbitmq"},
@@ -157,6 +164,10 @@ func Fetch(ctx context.Context) (File, error) {
 func Ensure(ctx context.Context) (bool, error) {
 	f, err := Load()
 	if err == nil {
+		if missing := Missing(f); len(missing) > 0 {
+			fmt.Fprintf(os.Stderr, "warning: %s pins no version for %s — run \"kluster charts update\" to fetch them\n",
+				Path(), strings.Join(missing, ", "))
+		}
 		current = f
 		return false, nil
 	}
@@ -172,6 +183,17 @@ func Ensure(ctx context.Context) (bool, error) {
 	}
 	current = f
 	return true, nil
+}
+
+// Missing returns the Catalog addons f pins no version for, in Catalog order.
+func Missing(f File) []string {
+	var missing []string
+	for _, e := range Catalog {
+		if f.Charts[e.Addon] == "" {
+			missing = append(missing, e.Addon)
+		}
+	}
+	return missing
 }
 
 // For returns the pinned version string for the named addon.

@@ -110,7 +110,7 @@ Installs SPIFFE/SPIRE workload identity — a prerequisite for Signet, not Signe
 | Component | Purpose |
 |---|---|
 | **cert-manager** | TLS certificate lifecycle |
-| **SPIRE Server + Agent** | SVID issuance and workload attestation |
+| **SPIRE Server + Agent** | SVID issuance and workload attestation, from SPIFFE's maintained `spire-crds` and `spire` charts at `https://spiffe.github.io/helm-charts-hardened/` |
 | **SPIRE Controller Manager** | `ClusterSPIFFEID` CRD-driven registration |
 | **Traefik** | Ingress with TLS termination via cert-manager |
 
@@ -334,7 +334,8 @@ Output:
 ```text
 ADDON          VERSION
 cert-manager   v1.16.3
-spire          0.23.1
+spire-crds     0.6.1
+spire          0.31.1
 traefik        35.2.0
 argocd         7.8.0
 rabbitmq       16.3.4
@@ -364,7 +365,7 @@ Output:
 ```text
 Checking for updated chart versions...
   cert-manager   v1.16.2  →  v1.16.3
-  spire          0.23.1
+  spire          0.31.1
   traefik        35.2.0
   ...
 
@@ -387,6 +388,8 @@ All subsequent `kluster up` invocations on that machine use the cached versions,
 Note also that any addon not in `versions.Catalog` (currently just `signet`, since its chart is OCI-only — see the [`signet` profile](#signet) above) is never pinned by this file at all; it always resolves to the latest published chart.
 
 Run `kluster charts update` when you want to pull in newer chart versions.
+
+**Upgrading from a kluster that installed SPIRE from `spiffe/helm-charts`:** run `kluster charts update` once. SPIRE now comes from SPIFFE's maintained repository, `https://spiffe.github.io/helm-charts-hardened/`, as two charts, `spire-crds` then `spire`. A versions file written before the move pins `spire: 0.13.0` from the retired repository and has no `spire-crds`; `kluster up` warns about the missing entry until you update.
 
 ---
 

@@ -12,7 +12,7 @@ kluster installs these into clusters; their versions are resolved per machine in
 | Addon | Source |
 |-------|--------|
 | `cert-manager` | `https://charts.jetstack.io`, chart `cert-manager` |
-| `spire` | `https://spiffe.github.io/helm-charts`, chart `spire` |
+| `spire` | `https://spiffe.github.io/helm-charts-hardened`, charts `spire-crds` then `spire` ([ADR-0008](../adrs/0008-spire-is-installed-from-spiffe-s-hardened-charts-spire-crds-then-spire-pinned.md)); `spire` 0.31.1 ships SPIRE 1.16.0 |
 | `signet` | `oci://ghcr.io/bytepunx/charts/signet`, unpinned |
 | `rabbitmq`, `postgres`, `clickhouse` | `https://charts.bitnami.com/bitnami` |
 | `rabbitmq-topology-operator` | GitHub releases of `rabbitmq/messaging-topology-operator`, plus the `RabbitmqCluster` CRD from `rabbitmq/cluster-operator` |

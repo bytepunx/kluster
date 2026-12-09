@@ -69,7 +69,7 @@ Known simplification: the five services that use RabbitMQ share RabbitMQ's boots
 | Addon | Requires | Source | Namespace |
 |-------|----------|--------|-----------|
 | `cert-manager` | — | `jetstack/cert-manager` | `cert-manager` |
-| `spire` | `cert-manager` | `spiffe/spire` | `spire-system` |
+| `spire` | `cert-manager` | `spire-crds`, then `spire`, from `https://spiffe.github.io/helm-charts-hardened/` | `spire-system` |
 | `traefik-tls` | `cert-manager` | k3s-bundled Traefik, configured in place | `kube-system` |
 | `signet` | `spire` | `oci://ghcr.io/bytepunx/charts/signet`, unpinned | `signet` |
 | `rabbitmq` | — | `bitnami/rabbitmq`, image `bytepunx/rabbitmq-kickr` | `rabbitmq` |
@@ -89,7 +89,17 @@ Installs the chart with its CRDs and waits for the webhook before `Ready` return
 
 ### `spire`
 
-SPIRE Server (StatefulSet), Agent (DaemonSet), Controller Manager (watches `ClusterSPIFFEID`), and the SPIFFE CSI driver. The agent's Workload API socket is `/run/spire/agent-sockets/spire-agent.sock`, the chart's default. Attestation is Kubernetes Service Account Token.
+Installs two Helm releases in `spire-system` from SPIFFE's maintained repository, `https://spiffe.github.io/helm-charts-hardened/` ([ADR-0008](../adrs/0008-spire-is-installed-from-spiffe-s-hardened-charts-spire-crds-then-spire-pinned.md)): `spire-crds`, the SPIRE CRDs, then `spire`. `Uninstall` removes them in reverse; the CRDs stay, as the chart marks them `keep`.
+
+`spire` brings SPIRE Server (StatefulSet `spire-server`), Agent (DaemonSet `spire-agent`, health on port 9982), Controller Manager, and the SPIFFE CSI driver. Attestation is Kubernetes Service Account Token. kluster's values:
+
+- set `global.spire.trustDomain` and `global.spire.clusterName` (the kluster cluster's name);
+- keep the chart's single-namespace layout (`global.spire.recommendations` off);
+- set the Controller Manager's `watchClassless: true`, so it reconciles the profile's `kluster-workload`, which has no `className`;
+- turn off the chart's own `ClusterSPIFFEID`s (`default`, `oidc-discovery-provider`, `test-keys`), so `kluster-workload` is the only workload identity and the release holds none the Controller Manager's webhook would reject before its pod is up;
+- turn off the OIDC discovery provider and the install, upgrade, and delete hooks.
+
+The agent's Workload API socket on the node is `/run/spire/agent-sockets/spire-agent.sock`, observed on `spire` 0.31.1; the agent sees that folder as `/tmp/spire-agent/public`.
 
 ### `traefik-tls`
 
@@ -102,7 +112,7 @@ Patches the k3s-managed Traefik HelmChart for the cert-manager integration, crea
 1. Ensure the `signet` namespace.
 2. Create the `signet-master-key` Secret if it is absent: 32 bytes from `crypto/rand` under `master.key`. It is never overwritten, because a new key would orphan every secret encrypted under the old one.
 3. Generate a fresh audit-chain key, 32 random bytes, hex-encoded.
-4. Install or upgrade the chart with `cockroachdb.enabled: true`, auto-unseal from that Secret, and two overrides the charts disagree on: `spire.socketHostPath: /run/spire/agent-sockets` and `signet.spireSocket: spire-agent.sock`.
+4. Install or upgrade the chart with `cockroachdb.enabled: true`, auto-unseal from that Secret, and two overrides the charts disagree on: `spire.socketHostPath: /run/spire/agent-sockets` and `signet.spireSocket: unix:///run/spire/sockets/spire-agent.sock`. Both are still needed with the hardened SPIRE charts: Signet's chart defaults to `/run/spire/sockets` and `agent.sock`.
 
 `Ready` waits for the Deployment, then requires signetd's unseal confirmation in its log, because the readiness probe is a bare TCP check. `Uninstall` removes the Helm release only.
 

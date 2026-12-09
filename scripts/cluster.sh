@@ -16,7 +16,19 @@ bin="$(mktemp -d)/kluster"
 echo "cluster.sh: building kluster"
 go build -o "$bin" ./kluster
 
-cleanup() { "$bin" down --name "$name" --yes >/dev/null 2>&1 || true; }
+# Run kluster under a throwaway HOME, so the test resolves chart versions
+# fresh from the catalog rather than the user's ~/.config/kluster pin file,
+# and writes no kubeconfig or state into the user's home. Docker's client
+# configuration is kept from the real home.
+export DOCKER_CONFIG="${DOCKER_CONFIG:-$HOME/.docker}"
+testhome="$(mktemp -d)"
+export HOME="$testhome"
+unset XDG_CONFIG_HOME
+
+cleanup() {
+  "$bin" down --name "$name" --yes >/dev/null 2>&1 || true
+  rm -rf "$testhome"
+}
 trap cleanup EXIT INT TERM
 
 echo "cluster.sh: kluster up --profile spire --name $name"
@@ -26,4 +38,5 @@ echo "cluster.sh: kluster status"
 echo "cluster.sh: kluster down --name $name"
 "$bin" down --name "$name" --yes
 trap - EXIT INT TERM
+rm -rf "$testhome"
 echo "cluster.sh: pass"

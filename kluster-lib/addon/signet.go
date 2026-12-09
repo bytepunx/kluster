@@ -30,16 +30,17 @@ const (
 	signetMasterKeySecret = "signet-master-key"
 
 	// signetSpireSocketHostPath is the node-side directory holding the SPIRE
-	// agent's workload API socket when SPIRE is installed via the spiffe/spire
-	// chart with spiffe-csi-driver enabled (see addon/spire.go). This differs
-	// from signet's own chart default ("/run/spire/sockets"), so it must be
-	// passed as an explicit override.
+	// agent's workload API socket when SPIRE is installed from the hardened
+	// spire chart with spiffe-csi-driver enabled (see addon/spire.go); seen on
+	// a spire 0.31.1 node as /run/spire/agent-sockets/spire-agent.sock. This
+	// differs from signet's own chart default ("/run/spire/sockets"), so it
+	// must be passed as an explicit override.
 	signetSpireSocketHostPath = "/run/spire/agent-sockets"
 
 	// signetSpireSocketPath is the unix socket signetd dials, inside its own
 	// container. The mountPath is hardcoded to /run/spire/sockets by the
 	// chart; the socket file itself is named "spire-agent.sock" (not the
-	// chart default "agent.sock"), matching the spiffe/spire chart's agent
+	// chart default "agent.sock"), matching the hardened spire chart's agent
 	// socket filename.
 	signetSpireSocketPath = "unix:///run/spire/sockets/spire-agent.sock"
 

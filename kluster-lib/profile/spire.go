@@ -57,7 +57,7 @@ kind: ClusterSPIFFEID
 metadata:
   name: kluster-workload
 spec:
-  spiffeIDTemplate: "spiffe://%s/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodMeta.ServiceAccountName }}"
+  spiffeIDTemplate: "spiffe://%s/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
   podSelector: {}
   namespaceSelector:
     matchExpressions:

@@ -179,8 +179,11 @@ func spireClusterNameFor(name string) string {
 // layout does not apply). The Controller Manager watches classless
 // ClusterSPIFFEIDs, so the spire profile's own kluster-workload resource is
 // reconciled without a className, and the chart's catch-all default
-// ClusterSPIFFEID and the one for the disabled OIDC discovery provider are
-// turned off so kluster-workload is the only workload identity.
+// ClusterSPIFFEID, the one for the disabled OIDC discovery provider, and the
+// one for the chart's helm-test pod are turned off, so kluster-workload is the
+// only workload identity. That also keeps the release itself free of
+// ClusterSPIFFEIDs: the Controller Manager's validating webhook has no
+// endpoints until its pod is up, so one in the release fails the install.
 func spireValues(trustDomain, clusterName string) string {
 	return fmt.Sprintf(`
 global:
@@ -201,6 +204,8 @@ spire-server:
         default:
           enabled: false
         oidc-discovery-provider:
+          enabled: false
+        test-keys:
           enabled: false
 
 spire-agent:

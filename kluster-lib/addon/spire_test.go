@@ -41,6 +41,7 @@ func TestSpireValuesMatchHardenedChart(t *testing.T) {
 		{[]string{"spire-server", "controllerManager", "watchClassless"}, true},
 		{[]string{"spire-server", "controllerManager", "identities", "clusterSPIFFEIDs", "default", "enabled"}, false},
 		{[]string{"spire-server", "controllerManager", "identities", "clusterSPIFFEIDs", "oidc-discovery-provider", "enabled"}, false},
+		{[]string{"spire-server", "controllerManager", "identities", "clusterSPIFFEIDs", "test-keys", "enabled"}, false},
 		{[]string{"spiffe-csi-driver", "enabled"}, true},
 		{[]string{"spiffe-oidc-discovery-provider", "enabled"}, false},
 	}

@@ -40,7 +40,7 @@ tests: # the test tiers, cheapest first, that flai test runs for the paths each 
     paths: ["**"]
     format: plain
     suite: behavior
-  - name: integration # when scripts/integration.sh runs the behaviour tests too, add covers: [test], so flai verify runs them once
+  - name: integration # chart and release resolution against real upstreams; network, no Docker
     command: [scripts/integration.sh]
     format: plain
     suite: integration
@@ -51,6 +51,11 @@ tests: # the test tiers, cheapest first, that flai test runs for the paths each 
     format: plain
     suite: smoke
     all_only: true
+  - name: cluster # a real k3d cluster with the spire profile; needs Docker, takes minutes; run when a story enters review (design/workflows/board.md)
+    command: [scripts/cluster.sh]
+    paths: ["kluster-lib/**", "kluster/**", "go.work", "go.work.sum", "scripts/cluster.sh"]
+    format: plain
+    suite: cluster
 agent: # the agent every new story gets a copy of; flai agent set writes it
   harness: claude-code
   # model: claude-opus-5-5 # unset, the harness's own default model

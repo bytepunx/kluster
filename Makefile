@@ -1,4 +1,4 @@
-.PHONY: build install test vet lint tidy clean tools check integration smoke lint-md board stats dashboard dashboard-stop help
+.PHONY: build install test vet lint tidy clean tools check integration cluster smoke lint-md board stats dashboard dashboard-stop help
 
 BINARY := bin/kluster
 
@@ -32,8 +32,11 @@ tools: ## Install golangci-lint
 check: ## Validate the repo against the system-flow standard
 	scripts/check.sh
 
-integration: ## Integration tests: a real k3d cluster with the spire profile (needs Docker)
+integration: ## Integration tests: resolve every chart against its real upstream (network, no Docker)
 	scripts/integration.sh
+
+cluster: ## Full test: a real k3d cluster with the spire profile (needs Docker; runs in review)
+	scripts/cluster.sh
 
 smoke: ## Smoke tests: the built CLI answers its commands
 	scripts/smoke.sh

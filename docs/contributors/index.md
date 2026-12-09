@@ -13,7 +13,7 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 | Tool | For |
 |------|-----|
 | Go 1.26.3 or later | Building and testing |
-| Docker | `make integration`, and running kluster at all |
+| Docker | `make cluster`, and running kluster at all |
 | golangci-lint | `make lint`; `make tools` installs it |
 | markdownlint-cli2 | `make lint-md` |
 | [flai](https://github.com/bytepunx/system-flow-template) | `make check`, and the story workflow |
@@ -25,7 +25,8 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 | `make build` | Builds `bin/kluster` |
 | `make install` | `go install`s the CLI |
 | `make test` | `go vet` and `go test` over both modules; fast, no cluster |
-| `make integration` | Builds kluster, brings up a real k3d cluster with the `spire` profile (including the SVID probe), checks `status`, and tears it down. Needs Docker; takes minutes |
+| `make integration` | Builds kluster and resolves every chart and release manifest against its real upstream, in a throwaway `HOME`. Needs network, not Docker; about 20 seconds |
+| `make cluster` | Builds kluster, brings up a real k3d cluster with the `spire` profile (including the SVID probe), checks `status`, and tears it down. Needs Docker; takes about 3 minutes |
 | `make smoke` | Builds kluster and checks every command answers `--help` |
 | `make lint` | golangci-lint, configured by `.golangci.yml` |
 | `make lint-md` | markdownlint over every markdown file |
@@ -33,6 +34,16 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 | `make tidy` | `go mod tidy` in both modules, then `go work sync` |
 
 The `kluster` module's `go.mod` replaces `github.com/bytepunx/kluster-lib` with `../kluster-lib`, so `go install github.com/bytepunx/kluster/kluster@latest` does not work; install from a release or from a clone.
+
+## Test tiers in the story workflow
+
+| Tier | Suite | Runs |
+|------|-------|------|
+| `markdown`, `test` | `static`, `behavior` | In every close-out, for the paths they select |
+| `integration`, `smoke` | `integration`, `smoke` | In every close-out |
+| `cluster` | `cluster` | When a story that changes Go code enters review; its acceptance needs it passed. Not in the close-out, so a story's agent needs no Docker |
+
+`design/workflows/board.md` sets this: the move to review verifies the first four suites, the `review` state runs `cluster`, and the acceptance verifies every suite.
 
 ## Where a change goes
 

@@ -6,7 +6,7 @@ states:
   - {name: backlog, kind: queue, initial: true, order: true}
   - {name: ready, kind: queue, order: true, limit: true}
   - {name: in-progress, kind: active, limit: true}
-  - {name: review, kind: waiting, limit: true, runs: {kluster: [deploy, checks]}}
+  - {name: review, kind: waiting, limit: true, runs: {suites: [cluster], kluster: [deploy, checks]}}
   - {name: done, kind: accepted}
   - {name: cancelled, kind: cancelled}
 transitions:
@@ -15,7 +15,7 @@ transitions:
   - from: in-progress
     to: review
     rules: [has-task, no-open-question, clean-worktree, {rule: criteria-ticked, severity: warn}, kluster-verified]
-    verify: {suites: all, severity: warn}
+    verify: {suites: [static, behavior, integration, smoke], severity: warn}
   - {from: review, to: done, types: [epic, story], by: [acceptance], effects: [accept], rules: [children-closed, criteria-ticked], verify: all}
   - {from: review, to: done, types: [task], rules: [children-closed]}
   - {from: in-progress, to: done, types: [task], rules: [children-closed]}

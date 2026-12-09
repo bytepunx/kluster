@@ -17,4 +17,5 @@ The table below is generated from the ADR files by `flai adr index`, and written
 | [0007](0007-single-node-local-only-with-a-deliberately-narrow-scope.md) | Single-node, local-only, with a deliberately narrow scope | accepted |
 | [0008](0008-spire-is-installed-from-spiffe-s-hardened-charts-spire-crds-then-spire-pinned.md) | SPIRE is installed from SPIFFE's hardened charts, spire-crds then spire, pinned like every other chart | accepted, refines 0005 |
 | [0009](0009-rabbitmq-is-a-shared-broker-independent-of-signet.md) | RabbitMQ is a shared broker independent of Signet | accepted, refines 0004 |
-| [0010](0010-flai-release-owns-kluster-s-version-line-continuing-release-please-s-v1-tags-as.md) | flai release owns kluster's version line, continuing release-please's v1 tags as kluster/vX.Y.Z | accepted |
+| [0010](0010-flai-release-owns-kluster-s-version-line-continuing-release-please-s-v1-tags-as.md) | flai release owns kluster's version line, continuing release-please's v1 tags as kluster/vX.Y.Z | accepted, superseded by 0011 |
+| [0011](0011-flai-s-version-line-continues-from-v1-4-0-release-please-s-last-release.md) | flai's version line continues from v1.4.0, release-please's last release | accepted, supersedes 0010 |

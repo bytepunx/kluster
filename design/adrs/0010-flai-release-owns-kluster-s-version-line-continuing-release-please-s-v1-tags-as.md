@@ -4,7 +4,7 @@ title: "flai release owns kluster's version line, continuing release-please's v1
 status: accepted
 date: 2026-12-09
 supersedes: []
-superseded_by: []
+superseded_by: [ADR-0011]
 ---
 
 # ADR-0010 flai release owns kluster's version line, continuing release-please's v1 tags as kluster/vX.Y.Z

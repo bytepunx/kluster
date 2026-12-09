@@ -44,7 +44,7 @@ smoke: ## Smoke tests: the built CLI answers its commands
 lint-md: ## Lint markdown
 	scripts/lint-md.sh
 
-seed-release-tags: ## Tag kluster/v1.3.1 and kluster-lib/v1.3.1 on the v1.3.1 release so flai release continues the v1 line
+seed-release-tags: ## Tag kluster/v1.4.0 and kluster-lib/v1.4.0 on the v1.4.0 release so flai release continues the v1 line
 	scripts/seed-release-tags.sh
 
 board: ## Print the kanban board

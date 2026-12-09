@@ -1,14 +1,14 @@
 #!/bin/sh
-# Seed each code component's release tag at the last release-please release,
+# Seed each code component's release tag at the last release-please release (v1.4.0),
 # so that flai release --pending continues the v1 line instead of starting at
 # 0.0.0. Creates annotated tags <component>/<base> on the commit <base> peels
 # to, leaves one already there alone, refuses one on another commit, and
 # pushes nothing.
 #
-# Usage: scripts/seed-release-tags.sh [base-tag]   (default v1.3.1)
+# Usage: scripts/seed-release-tags.sh [base-tag]   (default v1.4.0)
 set -eu
 
-base=${1:-v1.3.1}
+base=${1:-v1.4.0}
 
 cd "$(git rev-parse --show-toplevel)"
 

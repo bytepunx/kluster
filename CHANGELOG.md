@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD012 -- release-please writes double blank lines -->
+
 # Changelog
 
 ## [1.3.1](https://github.com/bytepunx/kluster/compare/v1.3.0...v1.3.1) (2026-09-02)

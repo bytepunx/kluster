@@ -1,0 +1,90 @@
+version: 1
+name: "kluster"
+key: "k"
+description: "Disposable local Kubernetes clusters for testing Signet and AuthStar"
+owner: "alex"
+repo: "https://github.com/bytepunx/kluster"
+template:
+  repo: "https://github.com/bytepunx/system-flow-template"
+  ref: "v1.1.64"
+  version: "1.1.64"
+  applied: 2026-12-09T15:39:53Z
+layout:
+  design: design
+  docs: docs
+  wip: wip
+# projects: the sub-projects, each a name, path (its folder from the root), kind (go, node, python, rust, sveltekit, svelte, or another), and optional tags; flai subproject add writes one and creates its folder
+projects:
+  - name: rabbitmq-provisioner
+    path: images/rabbitmq-provisioner
+    kind: node
+  - name: kluster
+    path: kluster
+    kind: go
+  - name: kluster-lib
+    path: kluster-lib
+    kind: go
+dashboard:
+  image: ghcr.io/bytepunx/flaiover
+  tag: latest
+  port: 4242
+  bind: 0.0.0.0 # 127.0.0.1 to keep the dashboard on this host only
+tests: # the test tiers, cheapest first, that flai test runs for the paths each selects; all_only runs only under --all; suite names the suite a tier belongs to, a kebab-case label several tiers may share, which flai test --suite <name> runs; unset, a tier is the suite of its own name
+  - name: markdown # lint-md.sh lints every markdown file; give it "{files}" once it takes the paths, and add fix_command: [scripts/lint-md.sh, --fix, "{files}"] so flai fixes them before it commits
+    command: [scripts/lint-md.sh]
+    paths: ["**/*.md", "!**/node_modules/**", "!**/testdata/**", "!bin/**", "!.flai-cache/**"]
+    format: plain
+    suite: static
+  - name: test
+    command: [scripts/test.sh]
+    paths: ["**"]
+    format: plain
+    suite: behavior
+  - name: integration # chart and release resolution against real upstreams; network, no Docker
+    command: [scripts/integration.sh]
+    format: plain
+    suite: integration
+    all_only: true
+    # parallel: true # start beside the other parallel tiers before it once the unmarked tiers before it pass; mark only tiers that write nothing another reads (ADR-0266)
+  - name: smoke
+    command: [scripts/smoke.sh]
+    format: plain
+    suite: smoke
+    all_only: true
+  - name: cluster # a real k3d cluster with the spire profile; needs Docker, takes minutes; run when a story enters review (design/workflows/board.md)
+    command: [scripts/cluster.sh]
+    paths: ["kluster-lib/**", "kluster/**", "go.work", "go.work.sum", "scripts/cluster.sh"]
+    format: plain
+    suite: cluster
+agent: # the agent every new story gets a copy of; flai agent set writes it
+  harness: claude-code
+  # model: claude-opus-5-5 # unset, the harness's own default model
+  # provider: litellm # where the model's calls go: an entry flai serve agent provider sets on the host; unset, the harness's own
+  # config: # options the harness takes, such as effort
+  #   effort: high
+  # image: # unset, an agent on the container harness runs in the harness image flai pulls or builds; the project's alone, never copied into a story; the template ships no Dockerfile
+  #   layer: images/agent/Dockerfile # a Dockerfile, from the root, adding your test tiers' tools over the harness's image; flai builds it as flai-agent-<key>-<inner>:local, and again when the Dockerfile, an argument, or the harness image changes; flai manifest set agent.image.layer=<path> writes it
+  #   args: # the layer's build arguments: each overrides its ARG's default in the Dockerfile; never BASE, which flai sets to the harness's image; flai manifest set agent.image.args.<NAME>=<value> writes one
+  #     GO_VERSION: "1.26.0" # a literal one-line value; quote one YAML would read as a number
+# providers: # this project's override of a host's provider entry: api, base_url, and models only; key_env is the host's
+#   litellm:
+#     api: anthropic-messages # anthropic-messages, openai-chat, or openai-responses
+#     base_url: https://litellm.example.com
+#     models: # the harness's model aliases and their names on the provider
+#       opus: anthropic/claude-opus-5-5
+# acceptance: # how a story in review is accepted; flai manifest set writes it
+#   mode: local # or pull-request: accept through a pull request on the forge; check the token first with flai forge check
+#   forge: github # the forge, at origin's repository; its token is the host's, named with flai serve forge
+#   merge_method: merge # or squash, rebase: how the forge merges the pull request
+# merge_queue: # the merge queue flai serve runs behind the merge-queue host action, under local acceptance only
+#   batch_max: 4 # the most enqueued stories one batch verifies together; flai manifest set writes it
+# digest: # the curator flai serve runs behind the curate host action; flai manifest set writes it
+#   schedule: daily # when the curator runs besides after acceptances: a five-field cron expression in UTC, or daily; unset, no schedule
+#   compact_after: 720h # how long an active digest entry may go uncited before the curator compacts it to its title; 0 turns compaction off
+# threads: # when flai serve reminds you of a thread that awaits you, through the channel flai serve notify set keeps on the host; flai manifest set writes it
+#   remind_after: 4h # how long a thread may await you before you are reminded of it; unset, no reminders
+#   remind_every: 24h # how often you are reminded again while it still awaits you; unset, 24h
+claims:
+  shared: # paths many stories change in their own sections or new files: an overlap inside one holds no story; flai shared edits them
+    - design/adrs
+    - design/issues

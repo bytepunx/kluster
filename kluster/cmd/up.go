@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/bytepunx/kluster-lib/cluster"
 	klusterprofile "github.com/bytepunx/kluster-lib/profile"
@@ -26,6 +27,8 @@ func init() {
 	upCmd.Flags().StringArray("addon", nil, "Additional opt-in addons: argocd, or addon groups observability, tracing. Repeatable.")
 	upCmd.Flags().String("trust-domain", provider.DefaultTrustDomain, "SPIFFE trust domain")
 	upCmd.Flags().String("k3s-version", "", "k3s version tag (default: latest stable)")
+	upCmd.Flags().String("postgres-preset", "", "Resources preset for the postgres addon: "+
+		strings.Join(provider.PostgresResourcesPresets, ", ")+" (default: the chart's own, nano)")
 }
 
 func runUp(cmd *cobra.Command, _ []string) error {
@@ -40,11 +43,12 @@ func runUp(cmd *cobra.Command, _ []string) error {
 	profile := stringFlag(cmd, "profile", "profile")
 	addons := stringSliceFlag(cmd, "addon", "addons")
 	cfg := provider.ClusterConfig{
-		Name:        name,
-		K3sVersion:  stringFlag(cmd, "k3s-version", "k3s-version"),
-		TrustDomain: stringFlag(cmd, "trust-domain", "trust-domain"),
-		Profiles:    []string{profile},
-		Addons:      addons,
+		Name:                    name,
+		K3sVersion:              stringFlag(cmd, "k3s-version", "k3s-version"),
+		TrustDomain:             stringFlag(cmd, "trust-domain", "trust-domain"),
+		Profiles:                []string{profile},
+		Addons:                  addons,
+		PostgresResourcesPreset: stringFlag(cmd, "postgres-preset", "postgres-preset"),
 	}
 	p, err := resolveProvider()
 	if err != nil {

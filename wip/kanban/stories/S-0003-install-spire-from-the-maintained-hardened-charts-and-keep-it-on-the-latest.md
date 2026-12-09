@@ -3,17 +3,52 @@ id: S-0003
 type: story
 nature: remediation
 title: Install SPIRE from the maintained hardened charts and keep it on the latest release
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-09T16:17:35Z
-updated: 2026-12-09T16:17:35Z
-transitions: []
+updated: 2026-12-09T16:56:58Z
+transitions:
+  - to: ready
+    at: 2026-12-09T16:56:58Z
+    by: alex
 tags: [kluster-lib]
 topics: [spire, signet]
 touches: [kluster-lib/addon/spire.go, kluster-lib/versions/versions.go, kluster-lib/addon/signet.go, kluster-lib/profile/spire.go, design/system/profiles-and-addons.md, design/tech/helm-charts.md, docs/users/index.md]
 after: [S-0002]
 agent:
   harness: claude-code
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 1170
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 120
+          output: 25910
+          cache_read: 6448477
+          cache_write: 133194
+          cost: 2.8739
+    - kind: orchestrator
+      seconds: 16
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 20
+          output: 158
+          cache_read: 520406
+          cache_write: 71608
+          cost: 0.5444
+cost_of_delay:
+  inputs:
+    revenue_per_week: 0
+    penalty_per_week: 0
+    time_lost_per_cycle: 1h
+    by: alex
+    at: 2026-12-09T16:56:25Z
 ---
 # S-0003 Install SPIRE from the maintained hardened charts and keep it on the latest release
 

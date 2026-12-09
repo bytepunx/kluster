@@ -70,3 +70,33 @@ func TestSpireClusterNameFor(t *testing.T) {
 		t.Errorf("got %q, want dev-spire", got)
 	}
 }
+
+// TestKlusterWorkloadManifest pins the ClusterSPIFFEID the spire addon applies:
+// the service account comes from PodSpec (PodMeta has none), and signet and
+// rabbitmq stay registered so their workloads get SVIDs.
+func TestKlusterWorkloadManifest(t *testing.T) {
+	var doc map[string]any
+	if err := yaml.Unmarshal([]byte(klusterWorkloadManifest("test.example")), &doc); err != nil {
+		t.Fatalf("klusterWorkloadManifest is not valid YAML: %v", err)
+	}
+	if got := dig(doc, "kind"); got != "ClusterSPIFFEID" {
+		t.Errorf("kind = %v, want ClusterSPIFFEID", got)
+	}
+	want := "spiffe://test.example/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+	if got := dig(doc, "spec", "spiffeIDTemplate"); got != want {
+		t.Errorf("spiffeIDTemplate = %v, want %v", got, want)
+	}
+	if got := dig(doc, "spec", "className"); got != nil {
+		t.Errorf("className = %v; kluster-workload is classless (watchClassless)", got)
+	}
+	exprs, _ := dig(doc, "spec", "namespaceSelector", "matchExpressions").([]any)
+	if len(exprs) != 1 {
+		t.Fatalf("namespaceSelector.matchExpressions = %v, want one NotIn expression", exprs)
+	}
+	values, _ := exprs[0].(map[string]any)["values"].([]any)
+	for _, v := range values {
+		if v == "signet" || v == "rabbitmq" {
+			t.Errorf("namespace %v is excluded but needs SVIDs", v)
+		}
+	}
+}

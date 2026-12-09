@@ -41,7 +41,7 @@ flowchart LR
 
 | Profile | Requires | Addons | `Configure` |
 |---------|----------|--------|-------------|
-| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Applies the `kluster-workload` `ClusterSPIFFEID`, then runs the SVID probe |
+| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Runs the SVID probe |
 | `signet` | `spire` | `signet` | — |
 | `authstar` | `signet` | `rabbitmq`, `rabbitmq-topology-operator`, `dex`, `postgres`, `clickhouse` | RabbitMQ provisioning, then AuthStar's services |
 | `observability` | — | `prometheus`, `grafana` | — |
@@ -49,7 +49,7 @@ flowchart LR
 
 ### `spire`
 
-Installs the SPIFFE/SPIRE identity layer only, not Signet ([ADR-0006](../adrs/0006-the-spire-profile-is-identity-only-the-signet-profile-installs-signet-from-its.md)). Its `ClusterSPIFFEID` issues `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>` to every pod in every namespace except `kube-system`, `spire-system`, `cert-manager`, `monitoring`, `argocd`, and `dex`. The probe (`addon/probe.go`) runs a pod in `default` with the running agent's image, fetches an X.509 SVID through the CSI-mounted Workload API socket, and checks the SPIFFE ID is under the trust domain ([ADR-0005](../adrs/0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md)).
+Installs the SPIFFE/SPIRE identity layer only, not Signet ([ADR-0006](../adrs/0006-the-spire-profile-is-identity-only-the-signet-profile-installs-signet-from-its.md)). The `kluster-workload` `ClusterSPIFFEID`, which the `spire` addon applies, issues `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>` to every pod in every namespace except `kube-system`, `spire-system`, `cert-manager`, `monitoring`, `argocd`, and `dex`. The probe (`addon/probe.go`) runs a pod in `default` with the running agent's image, fetches an X.509 SVID through the CSI-mounted Workload API socket, and checks the SPIFFE ID is under the trust domain ([ADR-0005](../adrs/0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md)).
 
 ### `signet`
 
@@ -95,9 +95,11 @@ Installs two Helm releases in `spire-system` from SPIFFE's maintained repository
 
 - set `global.spire.trustDomain` and `global.spire.clusterName` (the kluster cluster's name);
 - keep the chart's single-namespace layout (`global.spire.recommendations` off);
-- set the Controller Manager's `watchClassless: true`, so it reconciles the profile's `kluster-workload`, which has no `className`;
+- set the Controller Manager's `watchClassless: true`, so it reconciles `kluster-workload`, which has no `className`;
 - turn off the chart's own `ClusterSPIFFEID`s (`default`, `oidc-discovery-provider`, `test-keys`), so `kluster-workload` is the only workload identity and the release holds none the Controller Manager's webhook would reject before its pod is up;
 - turn off the OIDC discovery provider and the install, upgrade, and delete hooks.
+
+`Install` then applies the `kluster-workload` `ClusterSPIFFEID` described under the `spire` profile, retrying for up to two minutes while the Controller Manager's webhook has no endpoints. It is applied here rather than in the profile's `Configure` because every addon's `Install` and `Ready` run before any profile's `Configure`, and the `signet` addon's `Ready` needs signetd to hold its SVID.
 
 The agent's Workload API socket on the node is `/run/spire/agent-sockets/spire-agent.sock`, observed on `spire` 0.31.1; the agent sees that folder as `/tmp/spire-agent/public`.
 

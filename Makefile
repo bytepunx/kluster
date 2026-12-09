@@ -35,7 +35,7 @@ check: ## Validate the repo against the system-flow standard
 integration: ## Integration tests: resolve every chart against its real upstream (network, no Docker)
 	scripts/integration.sh
 
-cluster: ## Full test: a real k3d cluster with the spire profile (needs Docker; runs in review)
+cluster: ## Full test: a real k3d cluster with the signet profile, which includes spire (needs Docker; runs in review)
 	scripts/cluster.sh
 
 smoke: ## Smoke tests: the built CLI answers its commands

@@ -72,7 +72,72 @@ func (*SpireAddon) Install(ctx context.Context, h ClusterHandle) error {
 		}
 	}
 
+	if err := applyKlusterWorkload(ctx, h, h.Config.TrustDomainOrDefault()); err != nil {
+		return fmt.Errorf("spire: apply ClusterSPIFFEID kluster-workload: %w", err)
+	}
+
 	return nil
+}
+
+// applyKlusterWorkload applies the kluster-workload ClusterSPIFFEID. It is
+// applied here, not in the spire profile's Configure, because every addon's
+// Install and Ready run before any profile's Configure: signet's Ready waits
+// on signetd, which needs its SVID first.
+//
+// The Controller Manager's validating webhook can lack endpoints for a moment
+// after the release reports ready, so the apply is retried for a bounded time
+// and the last error is returned if it never succeeds.
+func applyKlusterWorkload(ctx context.Context, h ClusterHandle, trustDomain string) error {
+	var lastErr error
+	err := wait.PollUntilContextTimeout(ctx, 5*time.Second, 2*time.Minute, true,
+		func(ctx context.Context) (bool, error) {
+			lastErr = ApplyManifest(ctx, h, klusterWorkloadManifest(trustDomain))
+			return lastErr == nil, nil
+		},
+	)
+	if err != nil && lastErr != nil {
+		return lastErr
+	}
+	return err
+}
+
+// klusterWorkloadManifest renders the kluster-workload ClusterSPIFFEID, which
+// issues every workload outside kluster's own infrastructure namespaces the ID
+//
+//	spiffe://<trustDomain>/ns/<namespace>/sa/<serviceAccount>
+//
+// This is a dev convenience, not a production pattern: no real trust domain
+// hands out identities to arbitrary workloads by default. It exists so a
+// workload deployed into a test namespace gets an SVID with zero extra
+// registration. The exclusion list only trims addon-installed infrastructure
+// that has no use for a SPIFFE identity (cert-manager, the observability and
+// tracing stack, ArgoCD, Dex); it must NOT include "signet", which dials the
+// SPIRE Workload API for its own identity, nor "rabbitmq", whose kickr process
+// and provisioning Job need SVIDs to reach Signet.
+//
+// The service account comes from PodSpec: the Controller Manager's template
+// data exposes it there, not on PodMeta.
+func klusterWorkloadManifest(trustDomain string) string {
+	return fmt.Sprintf(`
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: kluster-workload
+spec:
+  spiffeIDTemplate: "spiffe://%s/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"
+  podSelector: {}
+  namespaceSelector:
+    matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: NotIn
+        values:
+          - kube-system
+          - spire-system
+          - cert-manager
+          - monitoring
+          - argocd
+          - dex
+`, trustDomain)
 }
 
 func (*SpireAddon) Ready(ctx context.Context, h ClusterHandle) error {

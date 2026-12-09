@@ -1,7 +1,9 @@
 #!/usr/bin/env sh
 # Full cluster test, run when a story enters review: builds kluster and brings up a real
-# k3d cluster with the spire profile, whose Configure step proves SVID issuance
-# end to end with a probe pod (ADR-0005), then tears it down. Needs a running
+# k3d cluster with the signet profile, then tears it down. The signet profile
+# includes the spire profile, whose Configure step proves SVID issuance end to
+# end with a probe pod (ADR-0005), and the signet addon's Ready proves signetd
+# got its SVID and came up unsealed. Needs a running
 # Docker daemon and network access to pull images and charts; takes minutes.
 set -eu
 cd "$(dirname "$0")/.."
@@ -31,8 +33,8 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "cluster.sh: kluster up --profile spire --name $name"
-"$bin" up --profile spire --name "$name"
+echo "cluster.sh: kluster up --profile signet --name $name"
+"$bin" up --profile signet --name "$name"
 echo "cluster.sh: kluster status"
 "$bin" status | grep -q "^$name "
 echo "cluster.sh: kluster down --name $name"

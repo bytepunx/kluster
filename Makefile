@@ -1,4 +1,4 @@
-.PHONY: build install test vet lint tidy clean tools check integration cluster smoke lint-md board stats dashboard dashboard-stop help
+.PHONY: build install test vet lint tidy clean tools check integration cluster smoke lint-md seed-release-tags board stats dashboard dashboard-stop help
 
 BINARY := bin/kluster
 
@@ -43,6 +43,9 @@ smoke: ## Smoke tests: the built CLI answers its commands
 
 lint-md: ## Lint markdown
 	scripts/lint-md.sh
+
+seed-release-tags: ## Tag kluster/v1.3.1 and kluster-lib/v1.3.1 on the v1.3.1 release so flai release continues the v1 line
+	scripts/seed-release-tags.sh
 
 board: ## Print the kanban board
 	flai board

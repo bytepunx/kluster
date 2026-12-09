@@ -46,6 +46,11 @@ func (c *Cluster) Up(ctx context.Context, cfg provider.ClusterConfig, progress P
 		}
 	}
 
+	// A setting kluster cannot act on fails before anything is created.
+	if err := cfg.Validate(); err != nil {
+		return fmt.Errorf("validate cluster config: %w", err)
+	}
+
 	// ── resolve profiles/addons ──────────────────────────────────────────────────
 	// Pure validation against the static registries — no cluster access needed,
 	// so it happens before anything is created. An unknown profile/addon name or

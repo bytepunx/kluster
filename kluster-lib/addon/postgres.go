@@ -3,6 +3,7 @@ package addon
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	helmclient "github.com/mittwald/go-helm-client"
@@ -45,6 +46,16 @@ metrics:
 `
 )
 
+// postgresValuesYAML returns postgresValues, with primary.resourcesPreset set
+// to preset when it is not empty; empty leaves the chart's own default.
+func postgresValuesYAML(preset string) string {
+	if preset == "" {
+		return postgresValues
+	}
+	return strings.Replace(postgresValues, "primary:\n",
+		"primary:\n  resourcesPreset: "+preset+"\n", 1)
+}
+
 type PostgresAddon struct{}
 
 var _ Addon = (*PostgresAddon)(nil)
@@ -73,7 +84,7 @@ func (*PostgresAddon) Install(ctx context.Context, h ClusterHandle) error {
 		Namespace:       postgresNamespace,
 		Version:         versions.For("postgres"),
 		CreateNamespace: true,
-		ValuesYaml:      postgresValues,
+		ValuesYaml:      postgresValuesYAML(h.Config.PostgresResourcesPreset),
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
 	}, nil)

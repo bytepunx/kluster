@@ -2,6 +2,9 @@ package provider
 
 import (
 	"context"
+	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	"k8s.io/client-go/rest"
@@ -21,6 +24,22 @@ type ClusterConfig struct {
 	TrustDomain string
 	Profiles    []string
 	Addons      []string
+	// PostgresResourcesPreset sizes the postgres addon's primary through the
+	// Bitnami chart's primary.resourcesPreset; empty keeps the chart's default.
+	PostgresResourcesPreset string
+}
+
+// PostgresResourcesPresets lists the values PostgresResourcesPreset accepts
+// besides empty: the Bitnami chart's presets, smallest first, and none.
+var PostgresResourcesPresets = []string{"nano", "micro", "small", "medium", "large", "xlarge", "2xlarge", "none"}
+
+// Validate reports the first setting of c that kluster cannot act on.
+func (c ClusterConfig) Validate() error {
+	if c.PostgresResourcesPreset == "" || slices.Contains(PostgresResourcesPresets, c.PostgresResourcesPreset) {
+		return nil
+	}
+	return fmt.Errorf("postgres resources preset %q is not valid: use one of %s, or leave it unset for the chart's default",
+		c.PostgresResourcesPreset, strings.Join(PostgresResourcesPresets, ", "))
 }
 
 // DefaultTrustDomain is used wherever a caller doesn't set

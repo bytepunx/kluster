@@ -2,6 +2,24 @@
 
 # Changelog
 
+## [1.4.0](https://github.com/bytepunx/kluster/compare/v1.3.1...v1.4.0) (2026-12-09)
+
+
+### Features
+
+* [S-0001] rabbitmq addon installs a plain broker with its credential in a Secret ([82bc69f](https://github.com/bytepunx/kluster/commit/82bc69fc67eefddff4f2d8deb710d23cfe23393b))
+* [S-0004] add --postgres-preset and the postgres-preset kluster.yaml key ([795c83d](https://github.com/bytepunx/kluster/commit/795c83df851a9a35148d3bb39ced8db745628936))
+* [S-0004] add a Postgres resources preset to ClusterConfig ([5cd91ff](https://github.com/bytepunx/kluster/commit/5cd91ff3db8cffa70c35af082f90c12bc93e3248))
+* [S-0004] default the authstar profile's Postgres preset to small ([c25435f](https://github.com/bytepunx/kluster/commit/c25435f37f012484dfb83cf4f601bdba74189655))
+
+
+### Bug Fixes
+
+* [S-0003] apply kluster-workload in the spire addon so Signet gets its SVID ([2107b42](https://github.com/bytepunx/kluster/commit/2107b425eefd79c68807653420caccc32b5eb076))
+* [S-0003] install spire-crds then spire from the hardened charts ([376f6ae](https://github.com/bytepunx/kluster/commit/376f6aece36b0481f3bc3212f0fb87f1afd7533f))
+* [S-0003] make the spire profile pass on the hardened SPIRE ([7b40f2d](https://github.com/bytepunx/kluster/commit/7b40f2dcbf79f935e1c05145800b062c9fb25d77))
+* [S-0003] pin spire and spire-crds from the hardened chart repository ([3fcef76](https://github.com/bytepunx/kluster/commit/3fcef76db8d5f6f20191265065ced88220658481))
+
 ## [1.3.1](https://github.com/bytepunx/kluster/compare/v1.3.0...v1.3.1) (2026-09-02)
 
 

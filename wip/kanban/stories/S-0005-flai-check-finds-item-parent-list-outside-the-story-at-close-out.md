@@ -6,7 +6,7 @@ title: "flai check finds `item.parent-list` outside the story at close-out"
 status: backlog
 owner: alex
 created: 2026-12-09T17:16:09Z
-updated: 2026-12-09T18:59:26Z
+updated: 2026-12-09T19:13:47Z
 transitions: []
 tags: []
 touches: [wip/kanban/stories/S-0003-install-spire-from-the-maintained-hardened-charts-and-keep-it-on-the-latest.md, design/conventions/git.md, design/issues/I-0002-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md, design/issues/summary.md]
@@ -40,10 +40,10 @@ usage:
 draft: true
 forecast:
   duration: 1h
-  delivery: 2026-12-09T20:27:00Z
+  delivery: 2026-12-09T20:41:00Z
   basis: "Its own forecast of 1h; 1st in the pull order with an in-progress limit of 2, with nothing ahead of it."
   by: flai
-  at: 2026-12-09T18:59:26Z
+  at: 2026-12-09T19:13:47Z
 ---
 # S-0005 flai check finds `item.parent-list` outside the story at close-out
 

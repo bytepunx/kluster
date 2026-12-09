@@ -46,20 +46,17 @@ func (*AuthStarProfile) Addons() []string {
 }
 
 // Configure runs after every addon above has finished installing (Install +
-// Ready). Dex/Postgres/ClickHouse are still pre-seeded entirely via their
-// Helm values (static dev credentials, a static OIDC client) and need
-// nothing here. RabbitMQ is different, per ADR 0006/0008/0010/0012: this is
-// where the Messaging Topology Operator's CRD instances (a Vhost, and the
-// RBAC + one-shot Job that provisions tower's/keep's own least-privilege
-// Users/Permissions) get applied — RabbitMQ's own bootstrap credential and
-// the connectionSecret the operator uses to reach it are already handled
-// earlier, inside the "rabbitmq" addon's own Install() (see
-// addon/rabbitmq.go), since kluster generates that credential and there's
-// no reason to thread it back out to this layer.
+// Ready). Dex/Postgres/ClickHouse are pre-seeded entirely via their Helm
+// values (static dev credentials, a static OIDC client) and need nothing
+// here.
 //
-// configureAuthStarServices (authstar_services.go) runs after RabbitMQ
-// provisioning specifically because it reads back the amqp:// URL that
-// step's own RabbitMQ credential produces — see readRabbitMQAMQPURL.
+// The "rabbitmq" addon is a plain shared broker that knows nothing of
+// Signet; its bootstrap credential is in addon.RabbitMQCredentialsSecretName
+// (ADR-0009). Delivering RabbitMQ credentials through Signet belongs here,
+// in a profile that requires "signet": configureRabbitMQProvisioning applies
+// the Topology Operator's Vhost and runs the provisioner Job and its rotate
+// CronJob, and configureAuthStarServices seeds the services' bundles with
+// the amqp:// URL it reads back from that Secret (readRabbitMQAMQPURL).
 func (*AuthStarProfile) Configure(ctx context.Context, h addon.ClusterHandle, cfg provider.ClusterConfig) error {
 	if err := configureRabbitMQProvisioning(ctx, h, cfg); err != nil {
 		return fmt.Errorf("authstar: rabbitmq provisioning: %w", err)
@@ -83,11 +80,10 @@ const (
 	// same-day firing of the daily rotate CronJob applied below.
 	rabbitmqProvisionerAdminTokenTTLSeconds = 24 * 60 * 60
 
-	// rabbitmqProvisionerImageRepo/Tag: see images/rabbitmq-provisioner.
-	// Not yet published to Docker Hub as of this writing — see
-	// rabbitmqKickrImageRepo's own comment in addon/rabbitmq.go for the
-	// same caveat and the `k3d image import` workaround for a fully
-	// offline dev loop.
+	// rabbitmqProvisionerImageRepo/Tag: see images/rabbitmq-provisioner,
+	// published by .github/workflows/images.yml. For an offline dev loop,
+	// `docker build` it with this tag and `k3d image import` it into the
+	// cluster before `kluster up`.
 	rabbitmqProvisionerImageRepo = "bytepunx/rabbitmq-provisioner"
 	rabbitmqProvisionerImageTag  = "0.1.0"
 
@@ -270,7 +266,8 @@ func rabbitmqProvisionerEnv(trustDomain, mode string) rabbitmqProvisionerEnvVars
 
 // rabbitmqProvisionerPodSpec is shared between the bootstrap Job and the
 // rotate CronJob: same image, same ServiceAccount, same env shape (only
-// MODE differs), same CSI SPIFFE volume kickr's own RabbitMQ pod uses.
+// MODE differs), and the SPIFFE CSI volume it dials Signet's workload API
+// through.
 //
 // restartPolicy: OnFailure (not the more common Job default of Never) is
 // deliberate, not a copy-paste default: SPIRE's controller-manager
@@ -285,9 +282,8 @@ func rabbitmqProvisionerEnv(trustDomain, mode string) rabbitmqProvisionerEnvVars
 // win it than the first. With OnFailure, a failed container is restarted
 // in place by the kubelet, inside the *same* Pod object (same UID, same
 // already-registered SPIFFE identity) with Kubernetes' own crash-loop
-// backoff — exactly the mechanism that already makes kickr's RabbitMQ pod
-// self-heal from the same race in this same cluster (a StatefulSet's
-// default restartPolicy is Always, which restarts in-place the same way).
+// backoff, so a retry keeps the identity the first attempt was registered
+// for.
 func rabbitmqProvisionerPodSpec(env rabbitmqProvisionerEnvVars) string {
 	return fmt.Sprintf(`serviceAccountName: %[1]s
 restartPolicy: OnFailure

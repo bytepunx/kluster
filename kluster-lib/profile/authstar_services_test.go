@@ -10,6 +10,8 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	sigsyaml "sigs.k8s.io/yaml"
+
+	"github.com/bytepunx/kluster-lib/addon"
 )
 
 // These tests cover the pure, deterministic manifest-building logic in
@@ -324,6 +326,41 @@ func TestAuthStarCrossServicePolicyGrants(t *testing.T) {
 	for _, g := range authStarCrossServicePolicyGrants {
 		if g.sourceService == "keep" {
 			t.Errorf("keep should not be a policy grant source, found: %+v", g)
+		}
+	}
+}
+
+func TestRabbitMQAMQPURL_FromCredentialsSecret(t *testing.T) {
+	data := map[string][]byte{
+		addon.RabbitMQCredentialsUsernameKey: []byte("rmq-abc"),
+		addon.RabbitMQCredentialsPasswordKey: []byte("s3cret"),
+		addon.RabbitMQCredentialsHostKey:     []byte("rabbitmq.rabbitmq.svc.cluster.local"),
+	}
+	got, err := rabbitMQAMQPURL(data, addon.RabbitMQVhost)
+	if err != nil {
+		t.Fatalf("rabbitMQAMQPURL: %v", err)
+	}
+	want := "amqp://rmq-abc:s3cret@rabbitmq.rabbitmq.svc.cluster.local:5672/authstar"
+	if got != want {
+		t.Errorf("rabbitMQAMQPURL = %q, want %q", got, want)
+	}
+}
+
+func TestRabbitMQAMQPURL_MissingKey(t *testing.T) {
+	for _, missing := range []string{
+		addon.RabbitMQCredentialsUsernameKey,
+		addon.RabbitMQCredentialsPasswordKey,
+		addon.RabbitMQCredentialsHostKey,
+	} {
+		data := map[string][]byte{
+			addon.RabbitMQCredentialsUsernameKey: []byte("rmq-abc"),
+			addon.RabbitMQCredentialsPasswordKey: []byte("s3cret"),
+			addon.RabbitMQCredentialsHostKey:     []byte("rabbitmq.rabbitmq.svc.cluster.local"),
+		}
+		delete(data, missing)
+		_, err := rabbitMQAMQPURL(data, addon.RabbitMQVhost)
+		if err == nil || !strings.Contains(err.Error(), missing) {
+			t.Errorf("without %q: err = %v, want an error naming the key", missing, err)
 		}
 	}
 }

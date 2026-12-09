@@ -68,8 +68,9 @@ var authStarServiceNames = []string{
 }
 
 // configureAuthStarServices deploys AuthStar itself. Called from
-// AuthStarProfile.Configure after configureRabbitMQProvisioning, whose
-// RabbitMQ credential this function reads back (see readRabbitMQAMQPURL).
+// AuthStarProfile.Configure after configureRabbitMQProvisioning. It reads the
+// broker's bootstrap credential from the rabbitmq addon's Secret (see
+// readRabbitMQAMQPURL).
 func configureAuthStarServices(ctx context.Context, h addon.ClusterHandle, cfg provider.ClusterConfig) error {
 	if err := ensureAuthStarNamespace(ctx, h); err != nil {
 		return fmt.Errorf("namespace: %w", err)
@@ -131,31 +132,42 @@ func ensureAuthStarServiceAccounts(ctx context.Context, h addon.ClusterHandle) e
 	return nil
 }
 
-// readRabbitMQAMQPURL reads back the broker-bootstrap credential
-// addon/rabbitmq.go already generated and stored in
-// addon.RabbitMQConnectionSecretName, and builds the amqp:// URL
-// tower/keep/herald (via signet) and chronicle/lookout (as a plain env var)
-// all connect with.
+// readRabbitMQAMQPURL reads the broker's bootstrap credential from the
+// rabbitmq addon's addon.RabbitMQCredentialsSecretName (ADR-0009) and builds
+// the amqp:// URL on the authstar vhost that tower/keep/herald (via Signet)
+// and chronicle/lookout (as a plain env var) connect with.
 //
-// This is a deliberate simplification matching authstar-integration's own
-// current, real behavior: every one of those 5 services shares this single
-// credential rather than getting a distinct least-privilege user from the
-// rabbitmq-provisioner Job (see configureRabbitMQProvisioning) — that Job's
-// provisioned credentials land at the wrong signet path
-// (secrets/<service>/<service>/... instead of secrets/authstar/<service>/...)
-// due to a confirmed bug in the external images/rabbitmq-provisioner image,
-// out of scope to fix here. This is still a net improvement over
-// authstar-integration today, which requires a manual `kubectl get secret |
-// base64 -d` copy-paste per fresh cluster for this same value.
+// All five share this one credential, as authstar-integration does, rather
+// than the per-service users the rabbitmq-provisioner Job creates: that
+// image pushes them to the wrong Signet path
+// (secrets/<service>/<service>/... instead of secrets/authstar/<service>/...),
+// a bug in the image that is out of scope here.
 func readRabbitMQAMQPURL(ctx context.Context, h addon.ClusterHandle) (string, error) {
-	secret, err := h.K8sClient.CoreV1().Secrets(addon.RabbitMQNamespace).Get(ctx, addon.RabbitMQConnectionSecretName, metav1.GetOptions{})
+	secret, err := h.K8sClient.CoreV1().Secrets(addon.RabbitMQNamespace).Get(ctx, addon.RabbitMQCredentialsSecretName, metav1.GetOptions{})
 	if err != nil {
-		return "", fmt.Errorf("get %s/%s: %w", addon.RabbitMQNamespace, addon.RabbitMQConnectionSecretName, err)
+		return "", fmt.Errorf("get %s/%s, which the rabbitmq addon writes: %w", addon.RabbitMQNamespace, addon.RabbitMQCredentialsSecretName, err)
 	}
-	username := string(secret.Data["username"])
-	password := string(secret.Data["password"])
-	return fmt.Sprintf("amqp://%s:%s@rabbitmq.%s.svc.cluster.local:5672/%s",
-		username, password, addon.RabbitMQNamespace, addon.RabbitMQVhost), nil
+	return rabbitMQAMQPURL(secret.Data, addon.RabbitMQVhost)
+}
+
+// rabbitMQAMQPURL builds the amqp:// URL on vhost from the data of
+// addon.RabbitMQCredentialsSecretName.
+func rabbitMQAMQPURL(data map[string][]byte, vhost string) (string, error) {
+	for _, key := range []string{
+		addon.RabbitMQCredentialsUsernameKey,
+		addon.RabbitMQCredentialsPasswordKey,
+		addon.RabbitMQCredentialsHostKey,
+	} {
+		if len(data[key]) == 0 {
+			return "", fmt.Errorf("%s/%s has no %q key; run kluster down and up again so the rabbitmq addon rewrites it",
+				addon.RabbitMQNamespace, addon.RabbitMQCredentialsSecretName, key)
+		}
+	}
+	return fmt.Sprintf("amqp://%s:%s@%s:5672/%s",
+		data[addon.RabbitMQCredentialsUsernameKey],
+		data[addon.RabbitMQCredentialsPasswordKey],
+		data[addon.RabbitMQCredentialsHostKey],
+		vhost), nil
 }
 
 func authStarDBConnectionString(db string) string {

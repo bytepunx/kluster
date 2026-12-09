@@ -3,10 +3,10 @@ id: S-0004
 type: story
 nature: improvement
 title: Postgres should allow configuration parameters
-status: review
+status: done
 owner: alex
 created: 2026-12-09T17:02:37Z
-updated: 2026-12-09T18:04:14Z
+updated: 2026-12-09T18:24:49Z
 transitions:
   - to: ready
     at: 2026-12-09T17:16:24Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T18:04:14Z
     by: agent-S-0004
+  - to: done
+    at: 2026-12-09T18:24:49Z
+    by: alex
 tags: [kluster, kluster-lib]
 touches: [kluster, kluster-lib, kluster-lib/provider/provider.go, kluster-lib/cluster/cluster.go, kluster-lib/addon/postgres.go, kluster-lib/addon/postgres_test.go, kluster/cmd/up.go, docs/users/index.md, design/system/profiles-and-addons.md, CLAUDE.md, README.md]
 agent:
@@ -49,15 +52,15 @@ usage:
           cache_write: 73661
           cost: 1.3734
     - kind: orchestrator
-      seconds: 29
+      seconds: 43
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 35
-          output: 286
-          cache_read: 1025360
-          cache_write: 143485
-          cost: 1.1406
+          input: 51
+          output: 432
+          cache_read: 1557632
+          cache_write: 203066
+          cost: 1.7135
 cost_of_delay:
   inputs:
     penalty_per_week: 450

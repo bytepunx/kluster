@@ -3,11 +3,11 @@ id: T-0010
 type: task
 nature: improvement
 title: Test that every addon requires each addon its install calls
-status: in-progress
+status: done
 parent: S-0001
 owner: alex
 created: 2026-12-09T16:58:35Z
-updated: 2026-12-09T18:08:28Z
+updated: 2026-12-09T18:16:34Z
 transitions:
   - to: ready
     at: 2026-12-09T18:08:28Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-09T18:08:28Z
     by: agent-S-0001
+  - to: done
+    at: 2026-12-09T18:16:34Z
+    by: agent-S-0001
 stream: S-0001
 tags: [kluster-lib, test]
 touches: [kluster-lib/addon/requires_test.go]
 after: [T-0008]
+usage:
+  source: log
+  seconds: 486
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 22
+      output: 180
+      cache_read: 1787384
+      cache_write: 21095
+      cost: 0.7126
 ---
 # T-0010 Test that every addon requires each addon its install calls
 

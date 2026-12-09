@@ -33,7 +33,7 @@ usage:
       output: 197
       cache_read: 2056992
       cache_write: 26417
-      cost: 0.8208
+      cost: 0.8209
 ---
 # T-0008 Make the rabbitmq addon install a plain broker with its credential in a Secret
 

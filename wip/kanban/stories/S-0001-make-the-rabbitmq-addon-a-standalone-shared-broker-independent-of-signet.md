@@ -6,7 +6,7 @@ title: Make the rabbitmq addon a standalone shared broker, independent of Signet
 status: in-progress
 owner: alex
 created: 2026-12-09T16:14:29Z
-updated: 2026-12-09T18:08:09Z
+updated: 2026-12-09T18:19:01Z
 transitions:
   - to: ready
     at: 2026-12-09T17:16:40Z
@@ -16,25 +16,25 @@ transitions:
     by: agent-S-0001
 tags: []
 topics: [rabbitmq, signet, authstar]
-touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, design/system/profiles-and-addons.md, docs/users/index.md, design/adrs/README.md, kluster-lib/profile/authstar_services_test.go, kluster-lib/addon/requires_test.go, scripts/cluster.sh, design/system/overview.md, design/tech/helm-charts.md, design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md, kluster-lib/addon/rabbitmq_test.go]
+touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, design/system/profiles-and-addons.md, docs/users/index.md, design/adrs/README.md, kluster-lib/profile/authstar_services_test.go, kluster-lib/addon/requires_test.go, scripts/cluster.sh, design/system/overview.md, design/tech/helm-charts.md, design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md, kluster-lib/addon/rabbitmq_test.go, docs/contributors/index.md, kluster-lib/addon/spire.go]
 agent:
   harness: claude-code
 usage:
   source: log
-  seconds: 217
+  seconds: 863
   estimated: true
   priced_by: estimate
   turns:
     - day: 2026-12-09
-      test_runs: 1
-      work: 19
+      test_runs: 2
+      work: 46
   models:
     - model: claude-opus-5-5
-      input: 66
-      output: 429
-      cache_read: 3967453
-      cache_write: 172758
-      cost: 1.6311
+      input: 176
+      output: 1346
+      cache_read: 13841885
+      cache_write: 260570
+      cost: 5.5566
   strategic:
     - kind: planner
       seconds: 57
@@ -47,15 +47,15 @@ usage:
           cache_write: 9458
           cost: 0.1838
     - kind: orchestrator
-      seconds: 28
+      seconds: 37
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 39
-          output: 305
-          cache_read: 1042797
-          cache_write: 138000
-          cost: 1.1488
+          input: 51
+          output: 401
+          cache_read: 1361587
+          cache_write: 176582
+          cost: 1.496
 forecast:
   duration: 6h
   delivery: 2026-12-09T23:17:00Z
@@ -70,12 +70,12 @@ forecast:
 The `rabbitmq` addon should install a plain, shared RabbitMQ that any profile or project can use, such as AuthStar and the services that test against it. It should not depend on Signet. Today `Install` generates RabbitMQ's bootstrap credential and pushes it into Signet as RabbitMQ's own bundle, and it runs the `bytepunx/rabbitmq-kickr` image so the broker reads that credential back from Signet. So the addon only works when the `signet` addon is installed first, but `Requires()` returns nil. It works today only because the `authstar` profile requires `signet` (see design/system/profiles-and-addons.md, `rabbitmq`).
 
 ## Acceptance criteria
-- [ ] The `rabbitmq` addon installs and passes `Ready` on a cluster without Signet, for example `kluster up --profile spire --addon rabbitmq`, with no call to Signet.
-- [ ] RabbitMQ runs in its own shared namespace, and its bootstrap credential lives in a Kubernetes Secret there that other profiles and projects can read.
-- [ ] Delivering RabbitMQ credentials through Signet (kickr, the bundle push, the provisioner Job) is done by the `authstar` profile, or a step that declares its dependency on `signet`, and not by the `rabbitmq` addon.
-- [ ] Every addon's `Requires()` names each addon it actually calls, and a test fails when an addon's install uses Signet without requiring `signet`.
+- [x] The `rabbitmq` addon installs and passes `Ready` on a cluster without Signet, for example `kluster up --profile spire --addon rabbitmq`, with no call to Signet.
+- [x] RabbitMQ runs in its own shared namespace, and its bootstrap credential lives in a Kubernetes Secret there that other profiles and projects can read.
+- [x] Delivering RabbitMQ credentials through Signet (kickr, the bundle push, the provisioner Job) is done by the `authstar` profile, or a step that declares its dependency on `signet`, and not by the `rabbitmq` addon.
+- [x] Every addon's `Requires()` names each addon it actually calls, and a test fails when an addon's install uses Signet without requiring `signet`.
 - [ ] `kluster up --profile authstar` still brings up all eight AuthStar services, ready, and `make cluster` passes.
-- [ ] design/system/profiles-and-addons.md, docs/users/index.md, and design/tech say how it works now, and an ADR records the decision.
+- [x] design/system/profiles-and-addons.md, docs/users/index.md, and design/tech say how it works now, and an ADR records the decision.
 
 ## Tasks
 - T-0007 Record the decision that RabbitMQ is a shared broker independent of Signet

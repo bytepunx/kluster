@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 9.1569
-accrued_seconds: 514
-tasks_completed: 42
-last_run: 2026-12-09T18:06:52Z
+accrued_cost: 10.7487
+accrued_seconds: 587
+tasks_completed: 48
+last_run: 2026-12-09T18:22:07Z
 ---
 
 # Orchestrator activity
@@ -306,6 +306,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 12
 - Cost: 0.0656 USD, estimated
 
+### 2026-12-09T18:14:51Z
+
+- Summary: release-due S-0003: did not evaluate or publish; system-flow.yaml has no orchestration block, so publish is off by default. Pending per the pack: S-0002, S-0003 (judgement policy, not met, 0 USD/week). Releasing stays the operator's.
+- Items: S-0003, S-0002
+- Seconds: 9
+- Cost: 0.3506 USD, estimated
+
+### 2026-12-09T18:15:05Z
+
+- Summary: I didn't publish a release for S-0003. `system-flow.yaml` has no `orchestration` block, so the `publish` permission is off by default. I didn't run the release evaluation either.
+- Items: none
+- Seconds: 14
+- Cost: 0.1190 USD, estimated
+
+### 2026-12-09T18:19:48Z
+
+- Summary: Left TH-0012 (S-0001, run kluster up --profile authstar) for the operator: system-flow.yaml has no orchestration block, so answer_threads is off; the thread is also marked for the operator alone, since only the operator may run kluster up.
+- Items: S-0001
+- Seconds: 9
+- Cost: 0.3472 USD, estimated
+
+### 2026-12-09T18:20:02Z
+
+- Summary: I left TH-0012 for you and didn't reply to it. It asks you to run `kluster up --profile authstar` for S-0001's criterion 5.
+- Items: none
+- Seconds: 14
+- Cost: 0.1188 USD, estimated
+
+### 2026-12-09T18:21:54Z
+
+- Summary: review:S-0004: close-out passed at the branch head 1d43dc9 (all suites), but did not accept. flai guard refused accept (dry run): orchestration.permissions.accept_reviews is off (system-flow.yaml has no orchestration block). S-0004 stays in review for the operator to accept. Publish is off too, so no release evaluated.
+- Items: S-0004
+- Seconds: 14
+- Cost: 0.5729 USD, estimated
+
+### 2026-12-09T18:22:07Z
+
+- Summary: I didn't accept S-0004, so it is still in review. I'm not allowed to accept stories: `orchestration.permissions.accept_reviews` is off, and `flai guard` refused even a dry run of the acceptance.
+- Items: none
+- Seconds: 13
+- Cost: 0.0833 USD, estimated
+
 ## Refusals
 
 ### 2026-12-09T16:52:46Z
@@ -357,3 +399,18 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 
 - Call: `flai manifest get orchestration`
 - Needs: none
+
+### 2026-12-09T18:19:44Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-09T18:21:47Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-09T18:21:51Z
+
+- Call: `accept S-0004`
+- Needs: orchestration.permissions.accept_reviews

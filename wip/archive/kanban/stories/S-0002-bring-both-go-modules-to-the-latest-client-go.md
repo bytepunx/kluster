@@ -44,15 +44,15 @@ usage:
       cost: 2.2141
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 23
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 24
-          output: 214
-          cache_read: 706908
-          cache_write: 92951
-          cost: 0.7803
+          input: 30
+          output: 253
+          cache_read: 866897
+          cache_write: 112568
+          cost: 0.9556
 ---
 # S-0002 Bring both Go modules to the latest client-go
 

@@ -15,3 +15,4 @@ The table below is generated from the ADR files by `flai adr index`, and written
 | [0005](0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md) | SPIRE registration through ClusterSPIFFEID with real SVID issuance | accepted |
 | [0006](0006-the-spire-profile-is-identity-only-the-signet-profile-installs-signet-from-its.md) | The spire profile is identity only, the signet profile installs Signet from its OCI chart | accepted |
 | [0007](0007-single-node-local-only-with-a-deliberately-narrow-scope.md) | Single-node, local-only, with a deliberately narrow scope | accepted |
+| [0008](0008-spire-is-installed-from-spiffe-s-hardened-charts-spire-crds-then-spire-pinned.md) | SPIRE is installed from SPIFFE's hardened charts, spire-crds then spire, pinned like every other chart | accepted, refines 0005 |

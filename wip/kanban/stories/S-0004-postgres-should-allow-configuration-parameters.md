@@ -6,7 +6,7 @@ title: Postgres should allow configuration parameters
 status: backlog
 owner: alex
 created: 2026-12-09T17:02:37Z
-updated: 2026-12-09T17:03:56Z
+updated: 2026-12-09T17:16:09Z
 transitions: []
 tags: [kluster, kluster-lib]
 touches: [kluster, kluster-lib, kluster-lib/provider/provider.go, kluster-lib/cluster/cluster.go, kluster-lib/addon/postgres.go, kluster-lib/addon/postgres_test.go, kluster/cmd/up.go, docs/users/index.md, design/system/profiles-and-addons.md]
@@ -47,10 +47,10 @@ cost_of_delay:
   at: 2026-12-09T17:03:35Z
 forecast:
   duration: 2h
-  delivery: 2026-12-09T20:58:00Z
-  basis: "No done stories with usage yet; the 1h default raised to 2h for three tasks across both Go modules and the user docs, delivered behind S-0002, S-0003 and S-0001 in the pull order."
-  by: planner-S-0004
-  at: 2026-12-09T17:03:35Z
+  delivery: 2026-12-09T20:17:00Z
+  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 2, behind S-0003 and S-0001."
+  by: flai
+  at: 2026-12-09T17:16:09Z
 ---
 # S-0004 Postgres should allow configuration parameters
 

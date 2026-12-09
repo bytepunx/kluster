@@ -6,7 +6,7 @@ title: Make the rabbitmq addon a standalone shared broker, independent of Signet
 status: backlog
 owner: alex
 created: 2026-12-09T16:14:29Z
-updated: 2026-12-09T16:59:34Z
+updated: 2026-12-09T17:16:09Z
 transitions: []
 tags: []
 topics: [rabbitmq, signet, authstar]
@@ -40,10 +40,10 @@ usage:
           cost: 0.8036
 forecast:
   duration: 6h
-  delivery: 2026-12-10T17:00:00Z
-  basis: Six tasks in four layers, two of them proven on live k3d clusters (spire with rabbitmq, and the full authstar profile), against flai's 1h default, which rests on no done story.
-  by: planner-S-0001
-  at: 2026-12-09T16:59:34Z
+  delivery: 2026-12-09T23:17:00Z
+  basis: "Its own forecast of 6h; 2nd in the pull order with an in-progress limit of 2, behind S-0003."
+  by: flai
+  at: 2026-12-09T17:16:09Z
 ---
 # S-0001 Make the rabbitmq addon a standalone shared broker, independent of Signet
 

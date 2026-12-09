@@ -24,7 +24,7 @@ jobs:
         run: make build
 
       - name: Vet + test
-        run: make check
+        run: make test
 
   lint:
     name: golangci-lint

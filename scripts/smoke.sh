@@ -1,6 +1,13 @@
 #!/usr/bin/env sh
-# Smoke tests: end-to-end paths. Run after integration passes and in CI before merge.
-# Replace the body with this project's command; keep the exit code honest.
+# Smoke tests: the built CLI starts and answers its commands without a cluster.
 set -eu
 cd "$(dirname "$0")/.."
-echo "smoke.sh: no tests configured yet; see design/conventions/code-quality.md"
+bin="$(mktemp -d)/kluster"
+echo "smoke.sh: building kluster"
+go build -o "$bin" ./kluster
+for args in "--help" "up --help" "down --help" "status --help" "use --help" "kubeconfig --help" "charts --help" "setup --help"; do
+  echo "smoke.sh: kluster $args"
+  # shellcheck disable=SC2086
+  "$bin" $args >/dev/null
+done
+echo "smoke.sh: pass"

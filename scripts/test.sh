@@ -1,6 +1,9 @@
 #!/usr/bin/env sh
 # Behavior tests: fast, no external dependencies. Run on every iteration.
-# Replace the body with this project's command; keep the exit code honest.
+# go vet and go test over both Go modules of the workspace.
 set -eu
 cd "$(dirname "$0")/.."
-echo "test.sh: no tests configured yet; see design/conventions/code-quality.md"
+echo "test.sh: go vet"
+go vet github.com/bytepunx/kluster-lib/... github.com/bytepunx/kluster/...
+echo "test.sh: go test"
+go test github.com/bytepunx/kluster-lib/... github.com/bytepunx/kluster/...

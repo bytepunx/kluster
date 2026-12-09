@@ -1,32 +1,57 @@
-.PHONY: build test vet lint tidy clean install check tools
+.PHONY: build install test vet lint tidy clean tools check integration smoke lint-md board stats dashboard dashboard-stop help
 
 BINARY := bin/kluster
 
-build:
+build: ## Build bin/kluster
 	@mkdir -p bin
 	go build -o $(BINARY) ./kluster
 
-install:
+install: ## go install the kluster CLI
 	go install ./kluster
 
-test:
-	go test github.com/bytepunx/kluster-lib/... github.com/bytepunx/kluster/...
+test: ## Behavior tests (go vet + go test), fast, run on every iteration
+	scripts/test.sh
 
-vet:
+vet: ## go vet both modules
 	go vet github.com/bytepunx/kluster-lib/... github.com/bytepunx/kluster/...
 
-lint:
+lint: ## golangci-lint both modules
 	golangci-lint run ./kluster-lib/... ./kluster/...
 
-tidy:
+tidy: ## go mod tidy both modules and sync the workspace
 	cd kluster-lib && go mod tidy
 	cd kluster && go mod tidy
 	go work sync
 
-check: vet test
-
-clean:
+clean: ## Remove bin/kluster
 	rm -f $(BINARY)
 
-tools:
+tools: ## Install golangci-lint
 	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
+check: ## Validate the repo against the system-flow standard
+	scripts/check.sh
+
+integration: ## Integration tests: a real k3d cluster with the spire profile (needs Docker)
+	scripts/integration.sh
+
+smoke: ## Smoke tests: the built CLI answers its commands
+	scripts/smoke.sh
+
+lint-md: ## Lint markdown
+	scripts/lint-md.sh
+
+board: ## Print the kanban board
+	flai board
+
+stats: ## Print flow metrics
+	flai stats
+
+dashboard: ## Run the flaiover dashboard against this repo
+	flai dashboard
+
+dashboard-stop: ## Stop the dashboard
+	flai dashboard stop
+
+help: ## List the targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'

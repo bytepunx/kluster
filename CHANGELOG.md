@@ -19,6 +19,9 @@
 * [S-0003] install spire-crds then spire from the hardened charts ([376f6ae](https://github.com/bytepunx/kluster/commit/376f6aece36b0481f3bc3212f0fb87f1afd7533f))
 * [S-0003] make the spire profile pass on the hardened SPIRE ([7b40f2d](https://github.com/bytepunx/kluster/commit/7b40f2dcbf79f935e1c05145800b062c9fb25d77))
 * [S-0003] pin spire and spire-crds from the hardened chart repository ([3fcef76](https://github.com/bytepunx/kluster/commit/3fcef76db8d5f6f20191265065ced88220658481))
+## Unreleased
+
+* Releases are cut by `flai release --pending` as `kluster/vX.Y.Z` tags continuing from v1.3.1; release-please is retired (S-0007).
 
 ## [1.3.1](https://github.com/bytepunx/kluster/compare/v1.3.0...v1.3.1) (2026-09-02)
 

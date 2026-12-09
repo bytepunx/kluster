@@ -58,11 +58,13 @@ Every behaviour change updates [the users guide](../users/index.md) and [the sys
 
 ## Commits and releases
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, with an optional scope such as `feat(authstar):`). release-please reads them on `main`, keeps a release pull request open, and on merge tags the release and updates `CHANGELOG.md`. The release workflow builds the binaries, publishes checksums, and attaches build provenance attestations.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, with an optional scope such as `feat(authstar):`), with the story in brackets, as [the git convention](../../design/conventions/git.md) says.
+
+`flai release --pending` publishes. It tags each component as `<name>/vX.Y.Z`, `kluster/v1.4.0` for example, bumping from that component's highest tag by what was accepted since, and pushes the tags ([ADR-0010](../../design/adrs/0010-flai-release-owns-kluster-s-version-line-continuing-release-please-s-v1-tags-as.md)). The line continues release-please's `v1.0.0` to `v1.3.1`: run `make seed-release-tags` once in a clone that lacks `kluster/v1.3.1` and `kluster-lib/v1.3.1`, then push the two tags. A pushed `kluster/v*` tag runs the release workflow, which creates the GitHub Release, builds the binaries with the version without its `kluster/` prefix, publishes checksums, and attaches build provenance attestations. Stories write their `CHANGELOG.md` lines under `## Unreleased`.
 
 | Workflow | Runs |
 |----------|------|
 | `ci.yml` | Build, `make test`, golangci-lint, govulncheck (not required while [I-0001](../../design/issues/I-0001-govulncheck-reports-go-2026-5746-in-docker-docker-with-no-fix-upstream.md) is open) |
 | `images.yml` | Builds and pushes `bytepunx/rabbitmq-kickr` and `bytepunx/rabbitmq-provisioner` when their folders change on `main` |
-| `release-please.yml`, `release-build.yml` | Release pull request, then binaries and attestations |
+| `release-build.yml` | On a pushed `kluster/v*` tag: the GitHub Release, binaries, checksums, and attestations |
 | `system-flow-check.yml` | `flai check` on the repository |

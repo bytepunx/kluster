@@ -41,7 +41,7 @@ flowchart LR
 
 | Profile | Requires | Addons | `Configure` |
 |---------|----------|--------|-------------|
-| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Runs the SVID probe |
+| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Applies the `kluster-workload` `ClusterSPIFFEID`, then runs the SVID probe |
 | `signet` | `spire` | `signet` | — |
 | `authstar` | `signet` | `rabbitmq`, `rabbitmq-topology-operator`, `dex`, `postgres`, `clickhouse` | RabbitMQ provisioning, then AuthStar's services |
 | `observability` | — | `prometheus`, `grafana` | — |

@@ -1,7 +1,7 @@
 version: 1
 name: "kluster"
 key: "k"
-description: "A Go CLI for managing local kubernetes klusters"
+description: "Disposable local Kubernetes clusters for testing Signet and AuthStar"
 owner: "alex"
 repo: "https://github.com/bytepunx/kluster"
 template:

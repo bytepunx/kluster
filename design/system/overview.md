@@ -7,17 +7,64 @@ topics: [all]
 
 # System overview
 
-A Go CLI for managing local kubernetes klusters
+kluster creates disposable, single-node Kubernetes clusters on a developer machine or CI runner, with a named **profile** installed and wired together: SPIFFE/SPIRE workload identity, Signet, or the full AuthStar stack. It is the local test environment for [Signet](https://github.com/bytepunx/signet) and [AuthStar](https://github.com/bytepunx/authstar).
 
 ## Parts
 
+| Part | Path | Role |
+|------|------|------|
+| `kluster` CLI | `kluster/` | Cobra commands. Reads flags and `kluster.yaml`, builds a `ClusterConfig`, calls `kluster-lib`, renders progress. No automation logic ([ADR-0002](../adrs/0002-kluster-lib-holds-all-automation-the-cli-is-a-thin-shell.md)). |
+| `cluster` | `kluster-lib/cluster/` | Orchestration: resolves profiles and addons, orders them, creates the cluster, installs, configures. |
+| `provider` | `kluster-lib/provider/` | The `Provider` interface and its k3d and kind implementations. See [providers.md](providers.md). |
+| `addon` | `kluster-lib/addon/` | One installable unit per file, plus the server-side-apply helper, the SVID probe, and the Signet admin client. |
+| `profile` | `kluster-lib/profile/` | Named compositions of addons with post-install `Configure` steps. See [profiles-and-addons.md](profiles-and-addons.md). |
+| `versions` | `kluster-lib/versions/` | Chart-version pinning in `~/.config/kluster/chart-versions.yaml`. |
+| `rabbitmq-provisioner` | `images/rabbitmq-provisioner/` | Node image run in-cluster by the `authstar` profile to provision per-service RabbitMQ credentials through Signet. |
+| `rabbitmq-kickr` | `images/rabbitmq-kickr/` | RabbitMQ image with kickr, which injects RabbitMQ's bootstrap credential from Signet. |
+
+## Layers
+
 ```mermaid
-flowchart LR
-    A[Part A] --> B[Part B]
+flowchart TB
+    P["Profiles<br/>spire · signet · authstar · observability · tracing"]
+    A["Addons<br/>cert-manager · spire · traefik-tls · signet · rabbitmq · rabbitmq-topology-operator<br/>dex · postgres · clickhouse · argocd · prometheus · grafana · loki · tempo"]
+    C["Core, bundled by k3s or kind<br/>CNI · CoreDNS · metrics-server · local-path-provisioner"]
+    R["Runtime<br/>k3d (default) · kind (CI)"]
+    P -- composes --> A
+    A -- installs into --> C
+    C -- runs on --> R
 ```
+
+## How `kluster up` runs
+
+```mermaid
+sequenceDiagram
+    participant CLI as kluster CLI
+    participant C as cluster.Up
+    participant V as versions
+    participant Pr as Provider
+    participant A as Addons
+    participant Pf as Profiles
+    CLI->>C: ClusterConfig (name, profiles, addons, trust domain)
+    C->>C: resolve profiles, collect addons, topological sort
+    Note over C: unknown names or cycles fail here, before anything is created
+    C->>V: Ensure chart-versions.yaml
+    C->>Pr: Create cluster
+    C->>Pr: RESTConfig, build ClusterHandle
+    loop each addon in order
+        C->>A: Install, then Ready
+    end
+    loop each profile in dependency order
+        C->>Pf: Configure
+    end
+```
+
+A failure after the cluster exists returns an error that tells the user to run `kluster down --name <name>` and retry, since the provider refuses to create a cluster that already exists. Ordering rules: [ADR-0004](../adrs/0004-profiles-compose-addons-installed-in-topological-order.md).
 
 ## Principles
 
-- Files are the database.
-- Defer detail until work is next up.
-- Keep `wip/agents` current so any agent can resume.
+- No shelling out for core operations: k3d, kind, Helm, and Kubernetes are Go libraries called in-process ([ADR-0003](../adrs/0003-use-go-sdks-in-process-never-shell-out-for-core-operations.md)).
+- Real identity: SVID issuance is proven by a probe pod, never mocked ([ADR-0005](../adrs/0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md)).
+- Disposable: every cluster is a fresh install. Credentials and keys are regenerated per cluster, and addons leave namespaces and secrets behind on uninstall because the whole cluster is thrown away.
+- Dev-only conveniences are documented, not hidden: see [security.md](security.md).
+- Narrow scope: single-node and local-only ([ADR-0007](../adrs/0007-single-node-local-only-with-a-deliberately-narrow-scope.md)).

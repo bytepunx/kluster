@@ -1,0 +1,143 @@
+---
+title: Profiles and addons
+updated: 2026-12-09
+status: active
+topics: [kluster-lib]
+---
+
+# Profiles and addons
+
+How profiles and addons are composed and ordered: [ADR-0004](../adrs/0004-profiles-compose-addons-installed-in-topological-order.md). What a user sees: [docs/users/index.md](../../docs/users/index.md).
+
+```go
+type Addon interface {
+    Name() string
+    Requires() []string
+    Install(ctx context.Context, cluster ClusterHandle) error
+    Uninstall(ctx context.Context, cluster ClusterHandle) error
+    Ready(ctx context.Context, cluster ClusterHandle) error
+}
+
+type Profile interface {
+    Name() string
+    RequiresProfiles() []string
+    Addons() []string
+    Configure(ctx context.Context, cluster addon.ClusterHandle, cfg provider.ClusterConfig) error
+}
+```
+
+`ClusterHandle` gives addons the REST config, typed and dynamic clients, a REST mapper, the `ClusterConfig`, and `HelmClientFor(namespace)`, which builds a namespace-scoped Helm client because Helm stores release state in the namespace its action config was built for. `ResetRESTMapper` forces discovery to run again: `ApplyManifest` calls it and retries once on a `NoKindMatchError`, so a CRD installed earlier in the same `kluster up` can be applied against. The mapper's own retry does not fire once discovery has succeeded once.
+
+`--addon` takes an addon name or a profile name. The addon registry is checked first; `observability` and `tracing` are profiles used as addon groups.
+
+## Profiles
+
+```mermaid
+flowchart LR
+    authstar --> signet --> spire
+    observability
+    tracing
+```
+
+| Profile | Requires | Addons | `Configure` |
+|---------|----------|--------|-------------|
+| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Applies the `kluster-workload` `ClusterSPIFFEID`, then runs the SVID probe |
+| `signet` | `spire` | `signet` | — |
+| `authstar` | `signet` | `rabbitmq`, `rabbitmq-topology-operator`, `dex`, `postgres`, `clickhouse` | RabbitMQ provisioning, then AuthStar's services |
+| `observability` | — | `prometheus`, `grafana` | — |
+| `tracing` | — | `loki`, `tempo` | — |
+
+### `spire`
+
+Installs the SPIFFE/SPIRE identity layer only, not Signet ([ADR-0006](../adrs/0006-the-spire-profile-is-identity-only-the-signet-profile-installs-signet-from-its.md)). Its `ClusterSPIFFEID` issues `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>` to every pod in every namespace except `kube-system`, `spire-system`, `cert-manager`, `monitoring`, `argocd`, and `dex`. The probe (`addon/probe.go`) runs a pod in `default` with the running agent's image, fetches an X.509 SVID through the CSI-mounted Workload API socket, and checks the SPIFFE ID is under the trust domain ([ADR-0005](../adrs/0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md)).
+
+### `signet`
+
+Installs Signet through the `signet` addon below.
+
+### `authstar`
+
+`Configure` runs two steps, in order:
+
+1. **RabbitMQ provisioning.** Applies the Topology Operator resources for the `authstar` vhost, and runs the `rabbitmq-provisioner` Job and its daily rotate CronJob (`0 3 * * *`) for `tower` and `keep`, under a narrowly scoped ServiceAccount that dials Signet's admin Service in-cluster.
+2. **AuthStar services** (`profile/authstar_services.go`). Deploys `tower`, `keep`, `herald`, `portcullis`, `web`, `chronicle`, `steward`, and `lookout` from `bytepunx/authstar-<name>:latest`, ported from `bytepunx/authstar-integration`. It creates one ServiceAccount per service so the SPIFFE ID template resolves, runs a Postgres and ClickHouse init Job, seeds each Signet-wired service's secrets and config bundle, and grants the cross-service Signet write policies AuthStar's ADR 0103 needs. Services authenticate their Signet writes with their own SVIDs, not admin tokens. The operator bearer tokens for `tower` and `herald` are written to `<user-config-dir>/kluster/<cluster>-authstar-tokens.yaml`, and `kluster up` prints the path.
+
+Known simplification: the five services that use RabbitMQ share RabbitMQ's bootstrap credential, read back from the `rabbitmq-topology-operator-connection` Secret, because the provisioner image writes per-service credentials to the wrong Signet path.
+
+## Addons
+
+| Addon | Requires | Source | Namespace |
+|-------|----------|--------|-----------|
+| `cert-manager` | — | `jetstack/cert-manager` | `cert-manager` |
+| `spire` | `cert-manager` | `spiffe/spire` | `spire-system` |
+| `traefik-tls` | `cert-manager` | k3s-bundled Traefik, configured in place | `kube-system` |
+| `signet` | `spire` | `oci://ghcr.io/bytepunx/charts/signet`, unpinned | `signet` |
+| `rabbitmq` | — | `bitnami/rabbitmq`, image `bytepunx/rabbitmq-kickr` | `rabbitmq` |
+| `rabbitmq-topology-operator` | `cert-manager`, `rabbitmq` | GitHub release manifest, `rabbitmq/messaging-topology-operator` | `rabbitmq-system` |
+| `dex` | `traefik-tls` | `dex/dex` | `dex` |
+| `postgres` | — | `bitnami/postgresql` | `postgres` |
+| `clickhouse` | — | `bitnami/clickhouse` | `clickhouse` |
+| `argocd` | `traefik-tls` | `argo/argo-cd` | `argocd` |
+| `prometheus` | — | `prometheus-community/prometheus` | `monitoring` |
+| `grafana` | `prometheus` | `grafana/grafana` | `monitoring` |
+| `loki` | — | `grafana/loki` | `monitoring` |
+| `tempo` | — | `grafana/tempo` | `monitoring` |
+
+### `cert-manager`
+
+Installs the chart with its CRDs and waits for the webhook before `Ready` returns.
+
+### `spire`
+
+SPIRE Server (StatefulSet), Agent (DaemonSet), Controller Manager (watches `ClusterSPIFFEID`), and the SPIFFE CSI driver. The agent's Workload API socket is `/run/spire/agent-sockets/spire-agent.sock`, the chart's default. Attestation is Kubernetes Service Account Token.
+
+### `traefik-tls`
+
+Patches the k3s-managed Traefik HelmChart for the cert-manager integration, creates the self-signed `kluster-selfsigned` issuer and a `Certificate` in `kube-system`, and points Traefik's default TLS store at its Secret. No second ingress controller is installed.
+
+### `signet`
+
+`Install`:
+
+1. Ensure the `signet` namespace.
+2. Create the `signet-master-key` Secret if it is absent: 32 bytes from `crypto/rand` under `master.key`. It is never overwritten, because a new key would orphan every secret encrypted under the old one.
+3. Generate a fresh audit-chain key, 32 random bytes, hex-encoded.
+4. Install or upgrade the chart with `cockroachdb.enabled: true`, auto-unseal from that Secret, and two overrides the charts disagree on: `spire.socketHostPath: /run/spire/agent-sockets` and `signet.spireSocket: spire-agent.sock`.
+
+`Ready` waits for the Deployment, then requires signetd's unseal confirmation in its log, because the readiness probe is a bare TCP check. `Uninstall` removes the Helm release only.
+
+### Signet admin client
+
+`addon/signet_admin.go` lets kluster act as Signet's operator from the host. It mints a short-lived token for Signet's `signet-admin` ServiceAccount through the TokenRequest API, grants it the admin RBAC Signet's chart leaves to the operator, port-forwards to the admin gRPC listener with client-go's SPDY tooling, and pushes SOPS-encrypted bundles through `SyncBundle`, the RPC behind `signet bundle push`. It also creates access policies idempotently. kluster dials through a port-forward because in-cluster DNS names do not resolve from the host.
+
+### `rabbitmq`
+
+Single node with the management UI. Runs `bytepunx/rabbitmq-kickr`, RabbitMQ with kickr, which reads RabbitMQ's bootstrap credential from Signet. `Install` generates a new random username and password on every `kluster up`, pushes them into Signet as RabbitMQ's own bundle, and stores them in the `rabbitmq-topology-operator-connection` Secret for the Topology Operator.
+
+`rabbitmq` declares no `Requires`, but pushing into Signet needs the `signet` addon installed first. Today that holds only because the `authstar` profile requires `signet`.
+
+### `rabbitmq-topology-operator`
+
+The upstream Messaging Topology Operator, applied from its `-with-certmanager` release manifest by server-side apply, not Helm. It manages the existing Bitnami RabbitMQ through a `connectionSecret`. It also installs the `RabbitmqCluster` CRD definition from `rabbitmq/cluster-operator`, without that operator's controller, because the Topology Operator will not start without the CRD.
+
+### `postgres` and `clickhouse`
+
+Single-node Bitnami instances: Postgres for `tower`, `keep`, and `herald`; ClickHouse for `chronicle`.
+
+### `dex`
+
+In-cluster OIDC provider exposed through a Traefik IngressRoute with TLS, with a static user and a static `authstar` client.
+
+### `argocd`
+
+UI at `argocd.<trust-domain>`. The admin password is bcrypt-hashed at install.
+
+## Chart-version pinning
+
+`kluster-lib/versions/` resolves every catalog entry to a version and saves them to `~/.config/kluster/chart-versions.yaml` (mode `0600` in a `0700` directory) the first time `kluster up` finds no file. Later runs reuse the file. `kluster charts update` fetches again.
+
+| Source | How the version is found | Entries |
+|--------|--------------------------|---------|
+| Helm repository | The repository's `index.yaml` | Every Helm-chart addon above |
+| GitHub release | The repository's latest release | `rabbitmq-topology-operator`, `rabbitmq-cluster-operator-crds` |
+| Not pinned | — | `signet`, whose OCI registry serves no `index.yaml`; it resolves to the latest chart at install |

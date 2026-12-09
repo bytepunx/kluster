@@ -1,9 +1,57 @@
 ---
 title: Contributors guide
 updated: 2026-12-09
-status: draft
+status: active
 ---
 
 # kluster for contributors
 
-Start here.
+kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automation) and `kluster` (the thin CLI), plus two container images under `images/`. Start with [the system overview](../../design/system/overview.md) and the [design constraints in CLAUDE.md](../../CLAUDE.md#design-constraints).
+
+## Prerequisites
+
+| Tool | For |
+|------|-----|
+| Go 1.26.3 or later | Building and testing |
+| Docker | `make integration`, and running kluster at all |
+| golangci-lint | `make lint`; `make tools` installs it |
+| markdownlint-cli2 | `make lint-md` |
+| [flai](https://github.com/bytepunx/system-flow-template) | `make check`, and the story workflow |
+
+## Build, test, lint
+
+| Command | Does |
+|---------|------|
+| `make build` | Builds `bin/kluster` |
+| `make install` | `go install`s the CLI |
+| `make test` | `go vet` and `go test` over both modules; fast, no cluster |
+| `make integration` | Builds kluster, brings up a real k3d cluster with the `spire` profile (including the SVID probe), checks `status`, and tears it down. Needs Docker; takes minutes |
+| `make smoke` | Builds kluster and checks every command answers `--help` |
+| `make lint` | golangci-lint, configured by `.golangci.yml` |
+| `make lint-md` | markdownlint over every markdown file |
+| `make check` | `flai check --strict`: the repository against the system-flow standard |
+| `make tidy` | `go mod tidy` in both modules, then `go work sync` |
+
+The `kluster` module's `go.mod` replaces `github.com/bytepunx/kluster-lib` with `../kluster-lib`, so `go install github.com/bytepunx/kluster/kluster@latest` does not work; install from a release or from a clone.
+
+## Where a change goes
+
+| Change | Where |
+|--------|-------|
+| A new chart or manifest to install | A new file in `kluster-lib/addon/` implementing `Addon`, registered in the addon registry, with a `versions.Catalog` entry if it comes from a Helm repository or GitHub release |
+| A new named stack | A new file in `kluster-lib/profile/` implementing `Profile` |
+| A new flag or command | `kluster/cmd/`, calling into `kluster-lib`; no automation logic in the CLI |
+| A new runtime | `kluster-lib/provider/`, implementing `Provider` |
+
+Every behaviour change updates [the users guide](../users/index.md) and [the system design](../../design/system/README.md) in the same commit, and a dependency change updates [design/tech](../../design/tech/README.md).
+
+## Commits and releases
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, with an optional scope such as `feat(authstar):`). release-please reads them on `main`, keeps a release pull request open, and on merge tags the release and updates `CHANGELOG.md`. The release workflow builds the binaries, publishes checksums, and attaches build provenance attestations.
+
+| Workflow | Runs |
+|----------|------|
+| `ci.yml` | Build, `make test`, golangci-lint, govulncheck (not required while [I-0001](../../design/issues/I-0001-govulncheck-reports-go-2026-5746-in-docker-docker-with-no-fix-upstream.md) is open) |
+| `images.yml` | Builds and pushes `bytepunx/rabbitmq-kickr` and `bytepunx/rabbitmq-provisioner` when their folders change on `main` |
+| `release-please.yml`, `release-build.yml` | Release pull request, then binaries and attestations |
+| `system-flow-check.yml` | `flai check` on the repository |

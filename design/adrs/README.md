@@ -8,3 +8,10 @@ The table below is generated from the ADR files by `flai adr index`, and written
 
 | ADR | Title | Status |
 |-----|-------|--------|
+| [0001](0001-k3d-is-the-primary-cluster-runtime-kind-the-ci-alternative.md) | k3d is the primary cluster runtime, kind the CI alternative | accepted |
+| [0002](0002-kluster-lib-holds-all-automation-the-cli-is-a-thin-shell.md) | kluster-lib holds all automation, the CLI is a thin shell | accepted |
+| [0003](0003-use-go-sdks-in-process-never-shell-out-for-core-operations.md) | Use Go SDKs in-process, never shell out for core operations | accepted |
+| [0004](0004-profiles-compose-addons-installed-in-topological-order.md) | Profiles compose addons installed in topological order | accepted |
+| [0005](0005-spire-registration-through-clusterspiffeid-with-real-svid-issuance.md) | SPIRE registration through ClusterSPIFFEID with real SVID issuance | accepted |
+| [0006](0006-the-spire-profile-is-identity-only-the-signet-profile-installs-signet-from-its.md) | The spire profile is identity only, the signet profile installs Signet from its OCI chart | accepted |
+| [0007](0007-single-node-local-only-with-a-deliberately-narrow-scope.md) | Single-node, local-only, with a deliberately narrow scope | accepted |

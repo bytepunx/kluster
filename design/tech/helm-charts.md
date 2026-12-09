@@ -1,0 +1,24 @@
+---
+title: "Helm charts and manifests installed"
+updated: 2026-12-09
+status: active
+topics: [kluster-lib]
+---
+
+# Helm charts and manifests installed
+
+kluster installs these into clusters; their versions are resolved per machine into `~/.config/kluster/chart-versions.yaml`, not pinned in the repository. See [profiles-and-addons.md](../system/profiles-and-addons.md#chart-version-pinning).
+
+| Addon | Source |
+|-------|--------|
+| `cert-manager` | `https://charts.jetstack.io`, chart `cert-manager` |
+| `spire` | `https://spiffe.github.io/helm-charts`, chart `spire` |
+| `signet` | `oci://ghcr.io/bytepunx/charts/signet`, unpinned |
+| `rabbitmq`, `postgres`, `clickhouse` | `https://charts.bitnami.com/bitnami` |
+| `rabbitmq-topology-operator` | GitHub releases of `rabbitmq/messaging-topology-operator`, plus the `RabbitmqCluster` CRD from `rabbitmq/cluster-operator` |
+| `dex` | `https://charts.dexidp.io`, chart `dex` |
+| `argocd` | `https://argoproj.github.io/argo-helm`, chart `argo-cd` |
+| `prometheus` | `https://prometheus-community.github.io/helm-charts` |
+| `grafana`, `loki`, `tempo` | `https://grafana.github.io/helm-charts` |
+
+Images kluster builds: `bytepunx/rabbitmq-kickr` (`images/rabbitmq-kickr/`, Bitnami legacy RabbitMQ with kickr) and `bytepunx/rabbitmq-provisioner` (`images/rabbitmq-provisioner/`). AuthStar's images are `bytepunx/authstar-<service>:latest`.

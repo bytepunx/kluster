@@ -26,7 +26,7 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 | `make install` | `go install`s the CLI |
 | `make test` | `go vet` and `go test` over both modules; fast, no cluster |
 | `make integration` | Builds kluster and resolves every chart and release manifest against its real upstream, in a throwaway `HOME`. Needs network, not Docker; about 20 seconds |
-| `make cluster` | Builds kluster, brings up a real k3d cluster with the `signet` profile (which includes `spire` and its SVID probe, and waits for signetd to come up unsealed) under a throwaway `HOME`, so chart versions resolve fresh and your own config is untouched, checks `status`, and tears it down. Needs Docker; takes about 5 minutes |
+| `make cluster` | Builds kluster, brings up a real k3d cluster with the `signet` profile (which includes `spire` and its SVID probe, and waits for signetd to come up unsealed) under a throwaway `HOME`, so chart versions resolve fresh and your own config is untouched, checks `status`, and tears it down. Then brings up `spire` with `--addon rabbitmq` and checks that `rabbitmq/rabbitmq-credentials` exists, that there is no `signet` namespace, and that the credential authenticates against the broker ([ADR-0009](../../design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)). Needs Docker; takes about 12 minutes |
 | `make smoke` | Builds kluster and checks every command answers `--help` |
 | `make lint` | golangci-lint, configured by `.golangci.yml` |
 | `make lint-md` | markdownlint over every markdown file |

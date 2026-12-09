@@ -112,8 +112,8 @@ func applyKlusterWorkload(ctx context.Context, h ClusterHandle, trustDomain stri
 // registration. The exclusion list only trims addon-installed infrastructure
 // that has no use for a SPIFFE identity (cert-manager, the observability and
 // tracing stack, ArgoCD, Dex); it must NOT include "signet", which dials the
-// SPIRE Workload API for its own identity, nor "rabbitmq", whose kickr process
-// and provisioning Job need SVIDs to reach Signet.
+// SPIRE Workload API for its own identity, nor "rabbitmq", where the authstar
+// profile's provisioning Job needs an SVID to reach Signet (ADR-0009).
 //
 // The service account comes from PodSpec: the Controller Manager's template
 // data exposes it there, not on PodMeta.

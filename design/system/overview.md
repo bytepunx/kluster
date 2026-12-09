@@ -20,7 +20,7 @@ kluster creates disposable, single-node Kubernetes clusters on a developer machi
 | `profile` | `kluster-lib/profile/` | Named compositions of addons with post-install `Configure` steps. See [profiles-and-addons.md](profiles-and-addons.md). |
 | `versions` | `kluster-lib/versions/` | Chart-version pinning in `~/.config/kluster/chart-versions.yaml`. |
 | `rabbitmq-provisioner` | `images/rabbitmq-provisioner/` | Node image run in-cluster by the `authstar` profile to provision per-service RabbitMQ credentials through Signet. |
-| `rabbitmq-kickr` | `images/rabbitmq-kickr/` | RabbitMQ image with kickr, which injects RabbitMQ's bootstrap credential from Signet. |
+| `rabbitmq-kickr` | `images/rabbitmq-kickr/` | RabbitMQ image with kickr, which injects RabbitMQ's bootstrap credential from Signet. Still built, but no profile runs it since the `rabbitmq` addon became a plain broker ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)). |
 
 ## Layers
 

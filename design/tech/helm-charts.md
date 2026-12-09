@@ -21,4 +21,6 @@ kluster installs these into clusters; their versions are resolved per machine in
 | `prometheus` | `https://prometheus-community.github.io/helm-charts` |
 | `grafana`, `loki`, `tempo` | `https://grafana.github.io/helm-charts` |
 
-Images kluster builds: `bytepunx/rabbitmq-kickr` (`images/rabbitmq-kickr/`, Bitnami legacy RabbitMQ with kickr) and `bytepunx/rabbitmq-provisioner` (`images/rabbitmq-provisioner/`). AuthStar's images are `bytepunx/authstar-<service>:latest`.
+The `rabbitmq` addon runs `docker.io/bitnamilegacy/rabbitmq:4.1.3-debian-12-r1`, pinned in `kluster-lib/addon/rabbitmq.go`: Bitnami's free `bitnami` organisation no longer serves that tag ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)).
+
+Images kluster builds: `bytepunx/rabbitmq-provisioner` (`images/rabbitmq-provisioner/`), which the `authstar` profile runs, and `bytepunx/rabbitmq-kickr` (`images/rabbitmq-kickr/`, Bitnami legacy RabbitMQ with kickr), which no profile runs since ADR-0009. AuthStar's images are `bytepunx/authstar-<service>:latest`.

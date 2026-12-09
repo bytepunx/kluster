@@ -35,6 +35,8 @@ type ConfigDefaulter interface {
 
 `ClusterHandle` gives addons the REST config, typed and dynamic clients, a REST mapper, the `ClusterConfig`, and `HelmClientFor(namespace)`, which builds a namespace-scoped Helm client because Helm stores release state in the namespace its action config was built for. `ResetRESTMapper` forces discovery to run again: `ApplyManifest` calls it and retries once on a `NoKindMatchError`, so a CRD installed earlier in the same `kluster up` can be applied against. The mapper's own retry does not fire once discovery has succeeded once.
 
+An addon's `Requires()` names every addon its code calls into. `kluster-lib/addon/requires_test.go` enforces it: it parses the addon package and fails when an addon uses Signet without requiring `signet`, or reads `rabbitmq-credentials` without requiring `rabbitmq` ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md), which refines ADR-0004).
+
 `--addon` takes an addon name or a profile name. The addon registry is checked first; `observability` and `tracing` are profiles used as addon groups.
 
 ## Profiles
@@ -68,10 +70,10 @@ Its `ApplyDefaults` sets `PostgresResourcesPreset` to `small` when the caller le
 
 `Configure` runs two steps, in order:
 
-1. **RabbitMQ provisioning.** Applies the Topology Operator resources for the `authstar` vhost, and runs the `rabbitmq-provisioner` Job and its daily rotate CronJob (`0 3 * * *`) for `tower` and `keep`, under a narrowly scoped ServiceAccount that dials Signet's admin Service in-cluster.
+1. **RabbitMQ provisioning.** Applies the Topology Operator resources for the `authstar` vhost, and runs the `rabbitmq-provisioner` Job and its daily rotate CronJob (`0 3 * * *`) for `tower` and `keep`, under a narrowly scoped ServiceAccount that dials Signet's admin Service in-cluster. The Job creates each service's RabbitMQ user through the Topology Operator and pushes its credential into that service's Signet bundle. Delivering RabbitMQ credentials through Signet happens here, in the profile that requires `signet`, never in the `rabbitmq` addon ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)).
 2. **AuthStar services** (`profile/authstar_services.go`). Deploys `tower`, `keep`, `herald`, `portcullis`, `web`, `chronicle`, `steward`, and `lookout` from `bytepunx/authstar-<name>:latest`, ported from `bytepunx/authstar-integration`. It creates one ServiceAccount per service so the SPIFFE ID template resolves, runs a Postgres and ClickHouse init Job, seeds each Signet-wired service's secrets and config bundle, and grants the cross-service Signet write policies AuthStar's ADR 0103 needs. Services authenticate their Signet writes with their own SVIDs, not admin tokens. The operator bearer tokens for `tower` and `herald` are written to `<user-config-dir>/kluster/<cluster>-authstar-tokens.yaml`, and `kluster up` prints the path.
 
-Known simplification: the five services that use RabbitMQ share RabbitMQ's bootstrap credential, read back from the `rabbitmq-topology-operator-connection` Secret, because the provisioner image writes per-service credentials to the wrong Signet path.
+Known simplification: the five services that use RabbitMQ share the broker's bootstrap credential, read from the `rabbitmq` addon's `rabbitmq-credentials` Secret (`readRabbitMQAMQPURL`), because the provisioner image writes per-service credentials to the wrong Signet path.
 
 ## Addons
 
@@ -81,7 +83,7 @@ Known simplification: the five services that use RabbitMQ share RabbitMQ's boots
 | `spire` | `cert-manager` | `spire-crds`, then `spire`, from `https://spiffe.github.io/helm-charts-hardened/` | `spire-system` |
 | `traefik-tls` | `cert-manager` | k3s-bundled Traefik, configured in place | `kube-system` |
 | `signet` | `spire` | `oci://ghcr.io/bytepunx/charts/signet`, unpinned | `signet` |
-| `rabbitmq` | — | `bitnami/rabbitmq`, image `bytepunx/rabbitmq-kickr` | `rabbitmq` |
+| `rabbitmq` | — | `bitnami/rabbitmq`, image `bitnamilegacy/rabbitmq` | `rabbitmq` |
 | `rabbitmq-topology-operator` | `cert-manager`, `rabbitmq` | GitHub release manifest, `rabbitmq/messaging-topology-operator` | `rabbitmq-system` |
 | `dex` | `traefik-tls` | `dex/dex` | `dex` |
 | `postgres` | — | `bitnami/postgresql` | `postgres` |
@@ -133,13 +135,23 @@ Patches the k3s-managed Traefik HelmChart for the cert-manager integration, crea
 
 ### `rabbitmq`
 
-Single node with the management UI. Runs `bytepunx/rabbitmq-kickr`, RabbitMQ with kickr, which reads RabbitMQ's bootstrap credential from Signet. `Install` generates a new random username and password on every `kluster up`, pushes them into Signet as RabbitMQ's own bundle, and stores them in the `rabbitmq-topology-operator-connection` Secret for the Topology Operator.
+A plain, shared broker: single node with the management UI, running `bitnamilegacy/rabbitmq:4.1.3-debian-12-r1`. It calls nothing in Signet and requires no other addon, so `--addon rabbitmq` works on any profile, such as `kluster up --profile spire --addon rabbitmq` ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)).
 
-`rabbitmq` declares no `Requires`, but pushing into Signet needs the `signet` addon installed first. Today that holds only because the `authstar` profile requires `signet`.
+`Install` generates a new random username and password on every `kluster up`, bakes them into the chart's `auth` values, and writes them to the Secret `rabbitmq-credentials` in the `rabbitmq` namespace, for other profiles and projects to read:
+
+| Key | Value |
+|-----|-------|
+| `username` | The bootstrap username, `rmq-<hex>` |
+| `password` | The bootstrap password |
+| `host` | `rabbitmq.rabbitmq.svc.cluster.local` |
+| `amqp-uri` | `amqp://<username>:<password>@<host>:5672/`, the default vhost |
+| `management-uri` | `http://<host>:15672` |
+
+`Ready` waits for the StatefulSet's pod to be ready.
 
 ### `rabbitmq-topology-operator`
 
-The upstream Messaging Topology Operator, applied from its `-with-certmanager` release manifest by server-side apply, not Helm. It manages the existing Bitnami RabbitMQ through a `connectionSecret`. It also installs the `RabbitmqCluster` CRD definition from `rabbitmq/cluster-operator`, without that operator's controller, because the Topology Operator will not start without the CRD.
+The upstream Messaging Topology Operator, applied from its `-with-certmanager` release manifest by server-side apply, not Helm. It manages the existing Bitnami RabbitMQ through a `connectionSecret`: its `Install` first creates `rabbitmq-topology-operator-connection` in the `rabbitmq` namespace from `rabbitmq-credentials`, with the label the operator's webhook requires. It also installs the `RabbitmqCluster` CRD definition from `rabbitmq/cluster-operator`, without that operator's controller, because the Topology Operator will not start without the CRD.
 
 ### `postgres` and `clickhouse`
 

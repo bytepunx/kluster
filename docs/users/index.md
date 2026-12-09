@@ -147,7 +147,7 @@ Composes the `signet` profile, installs AuthStar's dependencies, and deploys Aut
 
 | Component | Purpose |
 |---|---|
-| **RabbitMQ** | Message broker (single-node + management UI), its bootstrap credential delivered through Signet |
+| **RabbitMQ** | Shared message broker (single-node + management UI); AuthStar's per-service RabbitMQ credentials are delivered through Signet |
 | **RabbitMQ Messaging Topology Operator** | Declarative vhosts, users, and permissions for AuthStar |
 | **Dex** | Local OIDC provider for end-to-end auth flow testing |
 | **Postgres** | Database for `tower`, `keep`, and `herald` |
@@ -184,10 +184,18 @@ Any profile accepts `--addon` flags for opt-in components. `observability` and `
 | `observability` | Prometheus + Grafana | addon group |
 | `tracing` | Loki + Tempo | addon group |
 | `argocd` | ArgoCD | UI at `argocd.<trust-domain>`; admin password: `kluster-admin` |
+| `rabbitmq` | RabbitMQ | Shared broker in the `rabbitmq` namespace; needs no Signet; credential in the Secret `rabbitmq-credentials` |
 
 ```bash
 kluster up --profile spire --addon observability --addon tracing --name dev-full
 kluster up --profile spire --addon argocd --name dev-gitops
+kluster up --profile spire --addon rabbitmq --name dev-broker
+```
+
+**Connecting to RabbitMQ:** the `rabbitmq` addon writes its credential to the Secret `rabbitmq-credentials` in the `rabbitmq` namespace, for your own workloads and projects to read. Its keys are `username`, `password`, `host`, `amqp-uri` (on the default vhost), and `management-uri`:
+
+```bash
+kubectl -n rabbitmq get secret rabbitmq-credentials -o jsonpath='{.data.amqp-uri}' | base64 -d
 ```
 
 **Reaching `argocd.<trust-domain>` from your host:** kluster doesn't map any host port to Traefik or touch `/etc/hosts`, so that hostname isn't resolvable or reachable out of the box. Port-forward Traefik directly and add a hosts entry pointing at loopback:
@@ -207,7 +215,7 @@ These addons install with a fixed, well-known credential. This is fine for a dis
 
 | Service | Credential | Notes |
 |---|---|---|
-| RabbitMQ | Random per cluster | Generated on every `kluster up` and stored in Signet; read it with `kubectl get secret -n rabbitmq rabbitmq-topology-operator-connection -o yaml` |
+| RabbitMQ | Random per cluster | Generated on every `kluster up` and stored in the Secret `rabbitmq/rabbitmq-credentials`; see [Connecting to RabbitMQ](#optional-addons) |
 | Grafana | `admin` / `admin` | |
 | Dex | `admin@example.com` / `password` | Static user for OIDC flow testing |
 | Dex OAuth client | `authstar` / `authstar-dev-secret` | Fixed — AuthStar's config depends on this exact value |

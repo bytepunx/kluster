@@ -24,7 +24,14 @@ type Profile interface {
     Addons() []string
     Configure(ctx context.Context, cluster addon.ClusterHandle, cfg provider.ClusterConfig) error
 }
+
+// Optional: a Profile that fills the ClusterConfig fields its caller left unset.
+type ConfigDefaulter interface {
+    ApplyDefaults(cfg provider.ClusterConfig) provider.ClusterConfig
+}
 ```
+
+`Cluster.Up` resolves the profiles, then applies each one's `ApplyDefaults` in profile order, then validates the `ClusterConfig` with `ClusterConfig.Validate`, all before chart versions are resolved or a cluster is created. A value the caller set is never replaced, and an invalid value, the caller's or a profile's default, fails `kluster up` with nothing created.
 
 `ClusterHandle` gives addons the REST config, typed and dynamic clients, a REST mapper, the `ClusterConfig`, and `HelmClientFor(namespace)`, which builds a namespace-scoped Helm client because Helm stores release state in the namespace its action config was built for. `ResetRESTMapper` forces discovery to run again: `ApplyManifest` calls it and retries once on a `NoKindMatchError`, so a CRD installed earlier in the same `kluster up` can be applied against. The mapper's own retry does not fire once discovery has succeeded once.
 
@@ -39,13 +46,13 @@ flowchart LR
     tracing
 ```
 
-| Profile | Requires | Addons | `Configure` |
-|---------|----------|--------|-------------|
-| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | Applies the `kluster-workload` `ClusterSPIFFEID`, then runs the SVID probe |
-| `signet` | `spire` | `signet` | — |
-| `authstar` | `signet` | `rabbitmq`, `rabbitmq-topology-operator`, `dex`, `postgres`, `clickhouse` | RabbitMQ provisioning, then AuthStar's services |
-| `observability` | — | `prometheus`, `grafana` | — |
-| `tracing` | — | `loki`, `tempo` | — |
+| Profile | Requires | Addons | Defaults | `Configure` |
+|---------|----------|--------|----------|-------------|
+| `spire` | — | `cert-manager`, `spire`, `traefik-tls` | — | Applies the `kluster-workload` `ClusterSPIFFEID`, then runs the SVID probe |
+| `signet` | `spire` | `signet` | — | — |
+| `authstar` | `signet` | `rabbitmq`, `rabbitmq-topology-operator`, `dex`, `postgres`, `clickhouse` | Postgres preset `small` | RabbitMQ provisioning, then AuthStar's services |
+| `observability` | — | `prometheus`, `grafana` | — | — |
+| `tracing` | — | `loki`, `tempo` | — | — |
 
 ### `spire`
 
@@ -56,6 +63,8 @@ Installs the SPIFFE/SPIRE identity layer only, not Signet ([ADR-0006](../adrs/00
 Installs Signet through the `signet` addon below.
 
 ### `authstar`
+
+Its `ApplyDefaults` sets `PostgresResourcesPreset` to `small` when the caller left it unset: the chart's `nano` preset times out AuthStar's integration tests. See [`postgres` and `clickhouse`](#postgres-and-clickhouse).
 
 `Configure` runs two steps, in order:
 
@@ -135,6 +144,8 @@ The upstream Messaging Topology Operator, applied from its `-with-certmanager` r
 ### `postgres` and `clickhouse`
 
 Single-node Bitnami instances: Postgres for `tower`, `keep`, and `herald`; ClickHouse for `chronicle`.
+
+Postgres is sized by `ClusterConfig.PostgresResourcesPreset`, set by `kluster up --postgres-preset` or the `postgres-preset` key of `kluster.yaml`. The addon renders it as the chart's `primary.resourcesPreset`. Unset, it renders nothing, and the chart's own `nano` applies, unless a profile's defaults set it: `authstar` sets `small`. `ClusterConfig.Validate` accepts `nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`, and `none`, the list in `provider.PostgresResourcesPresets`, and refuses anything else before a cluster is created. The user-facing table is in [docs/users/index.md](../../docs/users/index.md#postgres-sizing).
 
 ### `dex`
 

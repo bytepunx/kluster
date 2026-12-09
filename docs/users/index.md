@@ -46,6 +46,8 @@ provider: k3d
 trust-domain: dev.cluster.local
 addons:
   - observability
+# Postgres sizing, for profiles that install it; see "Postgres sizing" below
+postgres-preset: small
 ```
 
 With this file in place, `kluster up`, `kluster down`, and `kluster use` all work without arguments. CLI flags always override the file.
@@ -154,9 +156,24 @@ Composes the `signet` profile, installs AuthStar's dependencies, and deploys Aut
 
 When it finishes, `kluster up` prints the path of a local file holding the `tower` and `herald` operator bearer tokens: `<user-config-dir>/kluster/<name>-authstar-tokens.yaml` (on Linux, `~/.config/kluster/`).
 
+Postgres runs with the `small` resources preset by default, because the chart's own `nano` preset is too small for AuthStar's services and its integration tests time out against it. Choose another with `--postgres-preset` or the `postgres-preset` key of `kluster.yaml`; see [Postgres sizing](#postgres-sizing).
+
 ```bash
 kluster up --profile authstar --name dev-authstar
+kluster up --profile authstar --postgres-preset medium --name dev-authstar
 ```
+
+### Postgres sizing
+
+The `postgres` addon sizes its primary with the Bitnami chart's `primary.resourcesPreset`. Set it with `--postgres-preset` or the `postgres-preset` key of `kluster.yaml`; the flag wins over the file.
+
+| Value | Meaning |
+|---|---|
+| `nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge` | The chart's preset of that size, smallest first |
+| `none` | No requests or limits |
+| *(unset)* | The profile's default: `small` under `authstar`, otherwise the chart's own, `nano` |
+
+Any other value fails `kluster up` before a cluster is created, with the list of valid presets. To get the chart's `nano` under `authstar`, set `--postgres-preset nano`.
 
 ### Optional addons
 
@@ -236,6 +253,7 @@ kluster up [flags]
 | `--addon` | | Additional opt-in addons: `observability`, `tracing`, `argocd`. Repeatable. |
 | `--trust-domain` | `dev.cluster.local` | SPIFFE trust domain |
 | `--k3s-version` | latest stable | k3s version tag (k3d only; ignored by kind) |
+| `--postgres-preset` | the profile's: `small` under `authstar`, else `nano` | Postgres resources preset; see [Postgres sizing](#postgres-sizing) |
 
 Progress is displayed with per-step timing. On a warm machine with cached images, `spire` takes roughly 3 minutes.
 

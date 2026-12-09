@@ -71,7 +71,7 @@ kluster creates disposable, single-node Kubernetes clusters on a local machine f
 - **SPIRE** is the SPIFFE workload identity runtime (server, agent, controller manager). It issues SVIDs and knows nothing about Signet.
 - **Signet** is built on top of SPIRE. A workload presents its SVID to Signet, which maps the SPIFFE ID to an access policy that decides what config and secrets the workload receives.
 
-The `spire` profile installs the identity layer only: cert-manager, SPIRE (server, agent, controller manager, CSI driver), and Traefik TLS. The `signet` profile requires `spire` and installs Signet itself from `oci://ghcr.io/bytepunx/charts/signet`, pre-seeded so it comes up unsealed. The `authstar` profile requires `signet`, adds RabbitMQ, Dex, Postgres, and ClickHouse, and deploys AuthStar's eight services. Details: [design/system/profiles-and-addons.md](design/system/profiles-and-addons.md).
+The `spire` profile installs the identity layer only: cert-manager, SPIRE (server, agent, controller manager, CSI driver), and Traefik TLS. The `signet` profile requires `spire` and installs Signet itself from `oci://ghcr.io/bytepunx/charts/signet`, pre-seeded so it comes up unsealed. The `authstar` profile requires `signet`, adds RabbitMQ, Dex, Postgres, and ClickHouse, and deploys AuthStar's eight services. Its Postgres defaults to the `small` resources preset, overridable with `--postgres-preset`. Details: [design/system/profiles-and-addons.md](design/system/profiles-and-addons.md).
 
 ### Design constraints
 

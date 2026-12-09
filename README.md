@@ -68,7 +68,7 @@ kluster status
 kluster down --name dev-spire
 ```
 
-`--profile signet` adds Signet, and `--profile authstar` adds AuthStar and its dependencies. `--provider kind` runs upstream Kubernetes for CI.
+`--profile signet` adds Signet, and `--profile authstar` adds AuthStar and its dependencies, with Postgres on the `small` resources preset unless `--postgres-preset` says otherwise. `--provider kind` runs upstream Kubernetes for CI.
 
 ---
 

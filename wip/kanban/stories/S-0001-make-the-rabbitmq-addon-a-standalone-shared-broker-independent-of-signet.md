@@ -6,7 +6,7 @@ title: Make the rabbitmq addon a standalone shared broker, independent of Signet
 status: in-progress
 owner: alex
 created: 2026-12-09T16:14:29Z
-updated: 2026-12-09T18:19:01Z
+updated: 2026-12-09T18:25:19Z
 transitions:
   - to: ready
     at: 2026-12-09T17:16:40Z
@@ -56,6 +56,11 @@ usage:
           cache_read: 1361587
           cache_write: 176582
           cost: 1.496
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 30m
+    by: alex
+    at: 2026-12-09T18:25:19Z
 forecast:
   duration: 6h
   delivery: 2026-12-09T23:17:00Z

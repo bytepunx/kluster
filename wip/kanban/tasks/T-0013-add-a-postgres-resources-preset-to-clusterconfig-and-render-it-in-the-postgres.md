@@ -3,15 +3,36 @@ id: T-0013
 type: task
 nature: feature
 title: Add a Postgres resources preset to ClusterConfig and render it in the postgres addon
-status: backlog
+status: done
 parent: S-0004
 owner: alex
 created: 2026-12-09T17:03:46Z
-updated: 2026-12-09T17:03:46Z
-transitions: []
+updated: 2026-12-09T17:21:37Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:16:43Z
+    by: agent-S-0004
+  - to: in-progress
+    at: 2026-12-09T17:16:43Z
+    by: agent-S-0004
+  - to: done
+    at: 2026-12-09T17:21:37Z
+    by: agent-S-0004
 stream: S-0004
 tags: [kluster-lib, go]
 touches: [kluster-lib/provider/provider.go, kluster-lib/cluster/cluster.go, kluster-lib/addon/postgres.go, kluster-lib/addon/postgres_test.go]
+usage:
+  source: log
+  seconds: 294
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 10
+      output: 1478
+      cache_read: 688789
+      cache_write: 9396
+      cost: 0.2377
 ---
 # T-0013 Add a Postgres resources preset to ClusterConfig and render it in the postgres addon
 

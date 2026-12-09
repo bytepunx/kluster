@@ -3,20 +3,38 @@ id: S-0001
 type: story
 nature: improvement
 title: Make the rabbitmq addon a standalone shared broker, independent of Signet
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T16:14:29Z
-updated: 2026-12-09T17:16:09Z
-transitions: []
+updated: 2026-12-09T18:08:09Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:16:40Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T18:04:18Z
+    by: agent-S-0001
 tags: []
 topics: [rabbitmq, signet, authstar]
-touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, design/system/profiles-and-addons.md, docs/users/index.md, design/adrs/0008-rabbitmq-is-a-shared-broker-independent-of-signet.md, design/adrs/README.md, kluster-lib/profile/authstar_services_test.go, kluster-lib/addon/requires_test.go, scripts/cluster.sh, design/system/overview.md, design/tech/helm-charts.md]
+touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, design/system/profiles-and-addons.md, docs/users/index.md, design/adrs/README.md, kluster-lib/profile/authstar_services_test.go, kluster-lib/addon/requires_test.go, scripts/cluster.sh, design/system/overview.md, design/tech/helm-charts.md, design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md, kluster-lib/addon/rabbitmq_test.go]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 217
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-09
+      test_runs: 1
+      work: 19
+  models:
+    - model: claude-opus-5-5
+      input: 66
+      output: 429
+      cache_read: 3967453
+      cache_write: 172758
+      cost: 1.6311
   strategic:
     - kind: planner
       seconds: 57
@@ -29,15 +47,15 @@ usage:
           cache_write: 9458
           cost: 0.1838
     - kind: orchestrator
-      seconds: 19
+      seconds: 28
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 27
-          output: 210
-          cache_read: 726761
-          cache_write: 100036
-          cost: 0.8036
+          input: 39
+          output: 305
+          cache_read: 1042797
+          cache_write: 138000
+          cost: 1.1488
 forecast:
   duration: 6h
   delivery: 2026-12-09T23:17:00Z

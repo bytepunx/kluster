@@ -3,16 +3,37 @@ id: T-0014
 type: task
 nature: feature
 title: Add the --postgres-preset flag and postgres-preset kluster.yaml key to kluster up
-status: backlog
+status: done
 parent: S-0004
 owner: alex
 created: 2026-12-09T17:03:51Z
-updated: 2026-12-09T17:03:51Z
-transitions: []
+updated: 2026-12-09T17:25:14Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:21:40Z
+    by: agent-S-0004
+  - to: in-progress
+    at: 2026-12-09T17:21:40Z
+    by: agent-S-0004
+  - to: done
+    at: 2026-12-09T17:25:14Z
+    by: agent-S-0004
 stream: S-0004
 tags: [kluster, go]
 touches: [kluster/cmd/up.go]
 after: [T-0013]
+usage:
+  source: log
+  seconds: 214
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1079
+      cache_read: 502482
+      cache_write: 6854
+      cost: 0.1734
 ---
 # T-0014 Add the --postgres-preset flag and postgres-preset kluster.yaml key to kluster up
 

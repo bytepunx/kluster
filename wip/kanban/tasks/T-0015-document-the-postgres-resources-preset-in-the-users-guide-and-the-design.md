@@ -3,16 +3,37 @@ id: T-0015
 type: task
 nature: feature
 title: Document the Postgres resources preset in the users guide and the design
-status: backlog
+status: done
 parent: S-0004
 owner: alex
 created: 2026-12-09T17:03:56Z
-updated: 2026-12-09T17:03:56Z
-transitions: []
+updated: 2026-12-09T17:34:01Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:33:00Z
+    by: agent-S-0004
+  - to: in-progress
+    at: 2026-12-09T17:33:00Z
+    by: agent-S-0004
+  - to: done
+    at: 2026-12-09T17:34:01Z
+    by: agent-S-0004
 stream: S-0004
 tags: [kluster, kluster-lib, docs]
-touches: [docs/users/index.md, design/system/profiles-and-addons.md]
-after: [T-0014]
+touches: [docs/users/index.md, design/system/profiles-and-addons.md, README.md, CLAUDE.md]
+after: [T-0014, T-0023]
+usage:
+  source: log
+  seconds: 61
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 21
+      output: 3157
+      cache_read: 1470768
+      cache_write: 20063
+      cost: 0.5075
 ---
 # T-0015 Document the Postgres resources preset in the users guide and the design
 

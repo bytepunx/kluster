@@ -3,12 +3,18 @@ id: T-0009
 type: task
 nature: improvement
 title: Move RabbitMQ's Signet credential delivery into the authstar profile
-status: backlog
+status: in-progress
 parent: S-0001
 owner: alex
 created: 2026-12-09T16:58:30Z
-updated: 2026-12-09T16:58:30Z
-transitions: []
+updated: 2026-12-09T18:08:28Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:08:28Z
+    by: agent-S-0001
+  - to: in-progress
+    at: 2026-12-09T18:08:28Z
+    by: agent-S-0001
 stream: S-0001
 tags: [kluster-lib, rabbitmq, authstar, signet]
 touches: [kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go]

@@ -3,12 +3,18 @@ id: T-0010
 type: task
 nature: improvement
 title: Test that every addon requires each addon its install calls
-status: backlog
+status: in-progress
 parent: S-0001
 owner: alex
 created: 2026-12-09T16:58:35Z
-updated: 2026-12-09T16:58:35Z
-transitions: []
+updated: 2026-12-09T18:08:28Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:08:28Z
+    by: agent-S-0001
+  - to: in-progress
+    at: 2026-12-09T18:08:28Z
+    by: agent-S-0001
 stream: S-0001
 tags: [kluster-lib, test]
 touches: [kluster-lib/addon/requires_test.go]

@@ -3,16 +3,37 @@ id: T-0003
 type: task
 nature: remediation
 title: Prove SVID issuance and Signet's socket wiring on a real cluster with the hardened SPIRE
-status: backlog
+status: done
 parent: S-0003
 owner: alex
 created: 2026-12-09T16:36:02Z
-updated: 2026-12-09T16:36:02Z
-transitions: []
+updated: 2026-12-09T17:35:57Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:25:21Z
+    by: agent-S-0003
+  - to: in-progress
+    at: 2026-12-09T17:25:21Z
+    by: agent-S-0003
+  - to: done
+    at: 2026-12-09T17:35:57Z
+    by: agent-S-0003
 stream: S-0003
 tags: [kluster-lib]
-touches: [kluster-lib/profile/spire.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go]
+touches: [kluster-lib/profile/spire.go, kluster-lib/addon/signet.go, scripts/cluster.sh, kluster-lib/addon/spire.go, kluster-lib/addon/spire_test.go]
 after: [T-0001, T-0002]
+usage:
+  source: log
+  seconds: 636
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 44
+      output: 11095
+      cache_read: 3205162
+      cache_write: 72534
+      cost: 1.3411
 ---
 # T-0003 Prove SVID issuance and Signet's socket wiring on a real cluster with the hardened SPIRE
 
@@ -36,3 +57,18 @@ Waits for T-0001 and T-0002: it runs the cluster on the versions T-0001 pins and
 - `flai test` passes on the changed paths.
 
 ## Notes
+
+Observed on k3d cluster `s3-spire`, pinned to `spire` 0.31.1 and `spire-crds` 0.6.1, agent image `ghcr.io/spiffe/spire-agent:1.16.0`:
+
+```text
+$ docker exec k3d-s3-spire-server-0 ls -la /run/spire/agent-sockets/
+lrwxrwxrwx api.sock -> spire-agent.sock
+lrwxrwxrwx socket -> spire-agent.sock
+srwxrwxrwx spire-agent.sock
+```
+
+The agent DaemonSet mounts host `/run/spire/agent-sockets` as `/tmp/spire-agent/public`. `signet.go`'s `signetSpireSocketHostPath` (`/run/spire/agent-sockets`) and `signetSpireSocketPath` (`unix:///run/spire/sockets/spire-agent.sock`) already match; only their comments changed.
+
+Fixes found on the cluster: the chart's `test-keys` `ClusterSPIFFEID` failed the install on the Controller Manager webhook having no endpoints yet, so it is turned off; `kluster-workload`'s template now reads `{{ .PodSpec.ServiceAccountName }}`. The cluster tier (`kluster up --profile spire`, `ClusterSPIFFEID` and SVID probe) passed.
+
+`kluster up --profile signet` was not run: `flai guard` lets an agent run kluster only as `kluster status` (ADR-0292 §2), which also refused `kluster down` for `s3-spire`.

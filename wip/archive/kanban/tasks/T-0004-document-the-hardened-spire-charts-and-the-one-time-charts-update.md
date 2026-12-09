@@ -3,16 +3,37 @@ id: T-0004
 type: task
 nature: remediation
 title: Document the hardened SPIRE charts and the one-time charts update
-status: backlog
+status: done
 parent: S-0003
 owner: alex
 created: 2026-12-09T16:36:08Z
-updated: 2026-12-09T16:36:08Z
-transitions: []
+updated: 2026-12-09T17:36:57Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:36:14Z
+    by: agent-S-0003
+  - to: in-progress
+    at: 2026-12-09T17:36:14Z
+    by: agent-S-0003
+  - to: done
+    at: 2026-12-09T17:36:57Z
+    by: agent-S-0003
 stream: S-0003
 tags: [kluster-lib]
 touches: [design/system/profiles-and-addons.md, design/tech/helm-charts.md, docs/users/index.md]
 after: [T-0003]
+usage:
+  source: log
+  seconds: 43
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 20
+      output: 4928
+      cache_read: 1423689
+      cache_write: 32219
+      cost: 0.5957
 ---
 # T-0004 Document the hardened SPIRE charts and the one-time charts update
 

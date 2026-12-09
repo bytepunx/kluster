@@ -3,15 +3,36 @@ id: T-0001
 type: task
 nature: remediation
 title: Pin spire and spire-crds from the hardened chart repository in the version catalog
-status: backlog
+status: done
 parent: S-0003
 owner: alex
 created: 2026-12-09T16:35:48Z
-updated: 2026-12-09T16:35:48Z
-transitions: []
+updated: 2026-12-09T17:24:55Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:16:29Z
+    by: agent-S-0003
+  - to: in-progress
+    at: 2026-12-09T17:16:29Z
+    by: agent-S-0003
+  - to: done
+    at: 2026-12-09T17:24:55Z
+    by: agent-S-0003
 stream: S-0003
 tags: [kluster-lib]
 touches: [kluster-lib/versions/versions.go, kluster-lib/versions/versions_test.go]
+usage:
+  source: log
+  seconds: 506
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 12
+      output: 2957
+      cache_read: 854178
+      cache_write: 19330
+      cost: 0.3574
 ---
 # T-0001 Pin spire and spire-crds from the hardened chart repository in the version catalog
 
@@ -33,3 +54,5 @@ Waits for nothing: it is in the first layer with the `spire` addon task, and the
 - `kluster-lib/versions/versions_test.go` covers the three cases above and `flai test` passes on `kluster-lib/versions/`.
 
 ## Notes
+
+The live hardened index on 2026-12-09 has `spire` 0.31.1 and `spire-crds` 0.6.1 as newest stable. The warning covers any `Catalog` entry a pin file lacks; a pre-change file always lacks `spire-crds`, so it always fires for one.

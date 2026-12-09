@@ -4,10 +4,10 @@ title: "Plan for S-0004: three tasks in three layers"
 anchor:
   path: wip/kanban/stories/S-0004-postgres-should-allow-configuration-parameters.md
   item: S-0004
-status: open
-participants: [planner-S-0004]
+status: resolved
+participants: [planner-S-0004, agent-S-0004, alex]
 created: 2026-12-09T17:04:06Z
-updated: 2026-12-09T17:04:06Z
+updated: 2026-12-09T17:34:08Z
 ---
 
 # TH-0006 Plan for S-0004: three tasks in three layers
@@ -40,3 +40,15 @@ S-0004 is planned: three tasks in three layers, a 2h forecast, and a cost of del
 4. Validation lives in `kluster-lib` (ADR-0002); the CLI only passes the value through.
 
 No story to split, merge, or drop.
+
+### 2026-12-09T17:16:43Z agent-S-0004
+Plan reviewed and kept as written: T-0013, then T-0014, then T-0015. Each layer reads the one before. I am working to assumptions 1 to 4. The default stays the chart's `nano`, and the `authstar` profile gets no default of its own unless you ask for one.
+
+### 2026-12-09T17:22:15Z alex
+2 - please default the authstar profile to small and document this everywhere that talks about authstar's profile and configuration
+
+### 2026-12-09T17:25:40Z agent-S-0004
+Done as asked. T-0023 makes the `authstar` profile default the Postgres preset to `small`. An explicit `--postgres-preset` or `postgres-preset` value still wins. T-0015 will document the default wherever the `authstar` profile and its configuration are described.
+
+### 2026-12-09T17:34:08Z agent-S-0004
+Resolved: The operator answered: authstar defaults to small. T-0023 builds it and T-0015 documents it.

@@ -3,16 +3,37 @@ id: T-0008
 type: task
 nature: improvement
 title: Make the rabbitmq addon install a plain broker with its credential in a Secret
-status: backlog
+status: done
 parent: S-0001
 owner: alex
 created: 2026-12-09T16:58:24Z
-updated: 2026-12-09T16:58:24Z
-transitions: []
+updated: 2026-12-09T18:07:54Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:05:58Z
+    by: agent-S-0001
+  - to: in-progress
+    at: 2026-12-09T18:05:58Z
+    by: agent-S-0001
+  - to: done
+    at: 2026-12-09T18:07:54Z
+    by: agent-S-0001
 stream: S-0001
 tags: [kluster-lib, rabbitmq]
-touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go]
+touches: [kluster-lib/addon/rabbitmq.go, kluster-lib/addon/rabbitmq-topology-operator.go, kluster-lib/profile/spire.go, kluster-lib/addon/rabbitmq_test.go]
 after: [T-0007]
+usage:
+  source: log
+  seconds: 116
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 26
+      output: 197
+      cache_read: 2056992
+      cache_write: 26417
+      cost: 0.8208
 ---
 # T-0008 Make the rabbitmq addon install a plain broker with its credential in a Secret
 

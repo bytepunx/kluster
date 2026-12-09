@@ -3,15 +3,36 @@ id: T-0007
 type: task
 nature: improvement
 title: Record the decision that RabbitMQ is a shared broker independent of Signet
-status: backlog
+status: done
 parent: S-0001
 owner: alex
 created: 2026-12-09T16:58:16Z
-updated: 2026-12-09T16:58:16Z
-transitions: []
+updated: 2026-12-09T18:05:46Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:05:16Z
+    by: agent-S-0001
+  - to: in-progress
+    at: 2026-12-09T18:05:16Z
+    by: agent-S-0001
+  - to: done
+    at: 2026-12-09T18:05:46Z
+    by: agent-S-0001
 stream: S-0001
 tags: [adr, rabbitmq]
-touches: [design/adrs/0008-rabbitmq-is-a-shared-broker-independent-of-signet.md, design/adrs/README.md]
+touches: [design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md, design/adrs/README.md]
+usage:
+  source: log
+  seconds: 30
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 6
+      output: 21
+      cache_read: 457957
+      cache_write: 5981
+      cost: 0.1828
 ---
 # T-0007 Record the decision that RabbitMQ is a shared broker independent of Signet
 

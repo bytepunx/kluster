@@ -3,19 +3,40 @@ id: S-0004
 type: story
 nature: improvement
 title: Postgres should allow configuration parameters
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T17:02:37Z
-updated: 2026-12-09T17:16:09Z
-transitions: []
+updated: 2026-12-09T18:04:14Z
+transitions:
+  - to: ready
+    at: 2026-12-09T17:16:24Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T17:16:29Z
+    by: agent-S-0004
+  - to: review
+    at: 2026-12-09T18:04:14Z
+    by: agent-S-0004
 tags: [kluster, kluster-lib]
-touches: [kluster, kluster-lib, kluster-lib/provider/provider.go, kluster-lib/cluster/cluster.go, kluster-lib/addon/postgres.go, kluster-lib/addon/postgres_test.go, kluster/cmd/up.go, docs/users/index.md, design/system/profiles-and-addons.md]
+touches: [kluster, kluster-lib, kluster-lib/provider/provider.go, kluster-lib/cluster/cluster.go, kluster-lib/addon/postgres.go, kluster-lib/addon/postgres_test.go, kluster/cmd/up.go, docs/users/index.md, design/system/profiles-and-addons.md, CLAUDE.md, README.md]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2872
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 1
+      work: 82
+  models:
+    - model: claude-opus-5-5
+      input: 226
+      output: 33845
+      cache_read: 15767648
+      cache_write: 215089
+      cost: 5.4409
   strategic:
     - kind: planner
       seconds: 91
@@ -28,15 +49,15 @@ usage:
           cache_write: 73661
           cost: 1.3734
     - kind: orchestrator
-      seconds: 13
+      seconds: 29
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 114
-          cache_read: 425570
-          cache_write: 69522
-          cost: 0.4818
+          input: 35
+          output: 286
+          cache_read: 1025360
+          cache_write: 143485
+          cost: 1.1406
 cost_of_delay:
   inputs:
     penalty_per_week: 450
@@ -59,13 +80,14 @@ forecast:
 Some uses of kluster (authstar) run into flakiness in integration tests using kluster due to its bitnami/postgres image's default nano profile limits. Kluster should allow profiles to supply their own sizing argument so that clusters created can serve their purpose rather than crashing due to timeouts caused by an under-specified postgres profile.
 
 ## Acceptance criteria
-- [ ] Projects using kluster can provide their own profile sizing parameter for the postgres instance they get
-- [ ] The size options are documented throughout documentation and examples
+- [x] Projects using kluster can provide their own profile sizing parameter for the postgres instance they get
+- [x] The size options are documented throughout documentation and examples
 
 ## Tasks
 - T-0013 Add a Postgres resources preset to ClusterConfig and render it in the postgres addon
 - T-0014 Add the --postgres-preset flag and postgres-preset kluster.yaml key to kluster up
 - T-0015 Document the Postgres resources preset in the users guide and the design
+- T-0023 Default the authstar profile's Postgres preset to small
 
 ## Notes
 

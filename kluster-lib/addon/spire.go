@@ -17,11 +17,15 @@ import (
 )
 
 const (
-	spireNamespace = "spire-system"
-	spireRelease   = "spire"
-	spireChart     = "spiffe/spire"
-	spireRepoName  = "spiffe"
-	spireRepoURL   = "https://spiffe.github.io/helm-charts/"
+	spireNamespace    = "spire-system"
+	spireRelease      = "spire"
+	spireChart        = "spiffe-hardened/spire"
+	spireCRDsRelease  = "spire-crds"
+	spireCRDsChart    = "spiffe-hardened/spire-crds"
+	spireRepoName     = "spiffe-hardened"
+	spireRepoURL      = "https://spiffe.github.io/helm-charts-hardened/"
+	spireClusterName  = "kluster"
+	spireAgentHealthz = 9982
 )
 
 type SpireAddon struct{}
@@ -46,18 +50,26 @@ func (*SpireAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("spire: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
-		ReleaseName:     spireRelease,
-		ChartName:       spireChart,
-		Namespace:       spireNamespace,
-		Version:         versions.For("spire"),
-		CreateNamespace: true,
-		ValuesYaml:      spireValues(h.Config.TrustDomainOrDefault()),
-		WaitStrategy:    "legacy",
-		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
-	if err != nil {
-		return fmt.Errorf("spire: helm install: %w", err)
+	// The hardened charts keep the SPIRE CRDs in their own chart, which must be
+	// installed before the spire chart's Controller Manager and its webhook.
+	charts := []struct{ release, chart, version, values string }{
+		{spireCRDsRelease, spireCRDsChart, versions.For("spire-crds"), ""},
+		{spireRelease, spireChart, versions.For("spire"),
+			spireValues(h.Config.TrustDomainOrDefault(), spireClusterNameFor(h.Config.Name))},
+	}
+	for _, c := range charts {
+		if _, err := hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+			ReleaseName:     c.release,
+			ChartName:       c.chart,
+			Namespace:       spireNamespace,
+			Version:         c.version,
+			CreateNamespace: true,
+			ValuesYaml:      c.values,
+			WaitStrategy:    "legacy",
+			DryRunStrategy:  helmaction.DryRunNone,
+		}, nil); err != nil {
+			return fmt.Errorf("spire: helm install %s: %w", c.release, err)
+		}
 	}
 
 	return nil
@@ -102,7 +114,7 @@ func (*SpireAddon) Ready(ctx context.Context, h ClusterHandle) error {
 	if err != nil || len(agentPods.Items) == 0 {
 		return fmt.Errorf("spire: no agent pods found")
 	}
-	if err := spireProxyHealth(ctx, h, agentPods.Items[0].Name, 9980, "/live", "agent"); err != nil {
+	if err := spireProxyHealth(ctx, h, agentPods.Items[0].Name, spireAgentHealthz, "/live", "agent"); err != nil {
 		return fmt.Errorf("spire: agent health endpoint: %w", err)
 	}
 
@@ -141,25 +153,55 @@ func (*SpireAddon) Uninstall(_ context.Context, h ClusterHandle) error {
 	if err != nil {
 		return fmt.Errorf("spire: helm client: %w", err)
 	}
-	if err := hc.UninstallReleaseByName(spireRelease); err != nil {
-		return fmt.Errorf("spire: helm uninstall: %w", err)
+	// spire before spire-crds: the CRDs outlive the release anyway (the chart
+	// marks them helm.sh/resource-policy: keep), but removing the chart that
+	// uses them first keeps the order the reverse of Install.
+	for _, release := range []string{spireRelease, spireCRDsRelease} {
+		if err := hc.UninstallReleaseByName(release); err != nil {
+			return fmt.Errorf("spire: helm uninstall %s: %w", release, err)
+		}
 	}
 	return nil
 }
 
-func spireValues(trustDomain string) string {
+// spireClusterNameFor is the SPIRE cluster name for a kluster cluster: its
+// own name, or "kluster" when the config leaves it empty.
+func spireClusterNameFor(name string) string {
+	if name == "" {
+		return spireClusterName
+	}
+	return name
+}
+
+// spireValues renders the hardened spire chart's values. Every key is one the
+// chart's values.yaml at 0.31.1 defines. Everything installs into the release
+// namespace (global.spire.recommendations stays off, so its split-namespace
+// layout does not apply). The Controller Manager watches classless
+// ClusterSPIFFEIDs, so the spire profile's own kluster-workload resource is
+// reconciled without a className, and the chart's catch-all default
+// ClusterSPIFFEID and the one for the disabled OIDC discovery provider are
+// turned off so kluster-workload is the only workload identity.
+func spireValues(trustDomain, clusterName string) string {
 	return fmt.Sprintf(`
 global:
   spire:
     trustDomain: %s
+    clusterName: %s
   installAndUpgradeHooks:
     enabled: false
   deleteHooks:
     enabled: false
 
 spire-server:
-  replicaCount: 1
-  trustDomain: %s
+  controllerManager:
+    enabled: true
+    watchClassless: true
+    identities:
+      clusterSPIFFEIDs:
+        default:
+          enabled: false
+        oidc-discovery-provider:
+          enabled: false
 
 spire-agent:
   logLevel: WARN
@@ -167,7 +209,7 @@ spire-agent:
 spiffe-csi-driver:
   enabled: true
 
-spire-controller-manager:
-  enabled: true
-`, trustDomain, trustDomain)
+spiffe-oidc-discovery-provider:
+  enabled: false
+`, trustDomain, clusterName)
 }

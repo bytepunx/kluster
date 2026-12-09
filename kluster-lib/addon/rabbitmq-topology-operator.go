@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 
@@ -56,7 +58,7 @@ import (
 // informer for a CRD kind the API server doesn't recognize at all, so the
 // whole manager — and therefore this operator's pod — fails to start
 // without it. Since every CR this addon's consumers create always uses
-// connectionSecret (see rabbitmq.go's RabbitMQConnectionSecretName and
+// connectionSecret (see RabbitMQConnectionSecretName and
 // profile/authstar.go), no RabbitmqCluster object is ever created, so an
 // always-empty watch on a CRD whose controller doesn't exist is
 // functionally a no-op — it just has to exist for the informer to start
@@ -104,6 +106,10 @@ func (*RabbitMQTopologyOperatorAddon) Requires() []string {
 }
 
 func (*RabbitMQTopologyOperatorAddon) Install(ctx context.Context, h ClusterHandle) error {
+	if err := ensureTopologyOperatorConnectionSecret(ctx, h); err != nil {
+		return fmt.Errorf("rabbitmq-topology-operator: connection secret: %w", err)
+	}
+
 	// Must land before the Topology Operator's own Deployment starts —
 	// see this type's doc comment for why its manager can't even start
 	// without this CRD registered.
@@ -138,6 +144,43 @@ func (*RabbitMQTopologyOperatorAddon) Install(ctx context.Context, h ClusterHand
 	}
 
 	return nil
+}
+
+// ensureTopologyOperatorConnectionSecret creates or updates
+// RabbitMQConnectionSecretName, the Secret every
+// rabbitmqClusterReference.connectionSecret in this cluster points at, from
+// the rabbitmq addon's RabbitMQCredentialsSecretName. The operator reaches
+// RabbitMQ's management API with it. Since v1.20.0 the operator's admission
+// webhook requires the rabbitmq.com/topology-operator label on every
+// user-provided Secret it reads.
+func ensureTopologyOperatorConnectionSecret(ctx context.Context, h ClusterHandle) error {
+	creds, err := h.K8sClient.CoreV1().Secrets(rabbitmqNamespace).Get(ctx, RabbitMQCredentialsSecretName, metav1.GetOptions{})
+	if err != nil {
+		return fmt.Errorf("read %s/%s, which the rabbitmq addon writes: %w", rabbitmqNamespace, RabbitMQCredentialsSecretName, err)
+	}
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      RabbitMQConnectionSecretName,
+			Namespace: rabbitmqNamespace,
+			Labels:    map[string]string{"rabbitmq.com/topology-operator": "true"},
+		},
+		Data: topologyOperatorConnectionData(creds.Data),
+	}
+	_, err = h.K8sClient.CoreV1().Secrets(rabbitmqNamespace).Create(ctx, secret, metav1.CreateOptions{})
+	if apierrors.IsAlreadyExists(err) {
+		_, err = h.K8sClient.CoreV1().Secrets(rabbitmqNamespace).Update(ctx, secret, metav1.UpdateOptions{})
+	}
+	return err
+}
+
+// topologyOperatorConnectionData maps RabbitMQCredentialsSecretName's data to
+// the uri, username, and password keys the operator reads.
+func topologyOperatorConnectionData(creds map[string][]byte) map[string][]byte {
+	return map[string][]byte{
+		"uri":      creds[RabbitMQCredentialsManagementURIKey],
+		"username": creds[RabbitMQCredentialsUsernameKey],
+		"password": creds[RabbitMQCredentialsPasswordKey],
+	}
 }
 
 // installRabbitmqClusterCRD fetches the RabbitMQ *Cluster* Operator's own

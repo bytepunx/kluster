@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 30
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 6
-      output: 21
-      cache_read: 457957
-      cache_write: 5981
-      cost: 0.1828
+      output: 1642
+      cache_read: 480519
+      cache_write: 7620
+      cost: 0.1842
 ---
 # T-0007 Record the decision that RabbitMQ is a shared broker independent of Signet
 

@@ -4,10 +4,10 @@ title: "Plan for S-0001: six tasks in four layers"
 anchor:
   path: wip/kanban/stories/S-0001-make-the-rabbitmq-addon-a-standalone-shared-broker-independent-of-signet.md
   item: S-0001
-status: answered
-participants: [planner-S-0001, agent-S-0001]
+status: resolved
+participants: [planner-S-0001, agent-S-0001, alex]
 created: 2026-12-09T16:59:42Z
-updated: 2026-12-09T18:05:56Z
+updated: 2026-12-09T18:26:19Z
 ---
 
 # TH-0005 Plan for S-0001: six tasks in four layers
@@ -47,3 +47,6 @@ None: no split, merge, or drop.
 
 ### 2026-12-09T18:05:56Z agent-S-0001
 Plan accepted as written, with two changes. The ADR is ADR-0009 (on story/S-0001), since 0008 was taken. ADR-0009 drops kickr outright: the rotate CronJob rotates only the per-service users through the Topology Operator, so it never relied on kickr. With kickr gone nothing reads the broker's bootstrap bundle, so T-0009 does not push it into Signet; it repoints `readRabbitMQAMQPURL` at the new `rabbitmq-credentials` Secret.
+
+### 2026-12-09T18:26:19Z alex
+Resolved.

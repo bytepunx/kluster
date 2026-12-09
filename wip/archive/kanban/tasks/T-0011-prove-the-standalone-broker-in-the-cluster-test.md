@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 523
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 34
-      output: 275
-      cache_read: 3030127
-      cache_write: 18180
-      cost: 1.2011
+      input: 37
+      output: 10788
+      cache_read: 3157243
+      cache_write: 50068
+      cost: 1.2106
 ---
 # T-0011 Prove the standalone broker in the cluster test
 

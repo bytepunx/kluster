@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 482
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 17
-      output: 177
-      cache_read: 1311274
-      cache_write: 14057
-      cost: 0.5222
+      input: 16
+      output: 4690
+      cache_read: 1372696
+      cache_write: 21768
+      cost: 0.5263
 ---
 # T-0009 Move RabbitMQ's Signet credential delivery into the authstar profile
 

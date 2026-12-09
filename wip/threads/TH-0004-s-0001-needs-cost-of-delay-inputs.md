@@ -4,10 +4,10 @@ title: S-0001 needs cost of delay inputs
 anchor:
   path: wip/kanban/stories/S-0001-make-the-rabbitmq-addon-a-standalone-shared-broker-independent-of-signet.md
   item: S-0001
-status: open
-participants: [planner-S-0001]
+status: resolved
+participants: [planner-S-0001, alex]
 created: 2026-12-09T16:58:03Z
-updated: 2026-12-09T16:58:03Z
+updated: 2026-12-09T18:25:38Z
 ---
 
 # TH-0004 S-0001 needs cost of delay inputs
@@ -38,3 +38,6 @@ flai edit S-0001 --revenue-per-week 0 --penalty-per-week 0 --time-lost-per-cycle
 Meanwhile I am planning the touches, forecast, and tasks.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-09T18:25:38Z alex
+Resolved.

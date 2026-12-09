@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 80
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 20
-      output: 172
-      cache_read: 1909089
-      cache_write: 22536
-      cost: 0.7611
+      input: 24
+      output: 6836
+      cache_read: 2000654
+      cache_write: 31727
+      cost: 0.7671
 ---
 # T-0012 Document the standalone RabbitMQ broker and where Signet delivery moved
 

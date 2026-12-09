@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 10.7487
-accrued_seconds: 587
-tasks_completed: 48
-last_run: 2026-12-09T18:22:07Z
+accrued_cost: 11.8831
+accrued_seconds: 655
+tasks_completed: 52
+last_run: 2026-12-09T18:48:41Z
 ---
 
 # Orchestrator activity
@@ -348,6 +348,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 13
 - Cost: 0.0833 USD, estimated
 
+### 2026-12-09T18:25:29Z
+
+- Summary: release-due S-0004: no release evaluated or published. system-flow.yaml has no orchestration block, so publish is off; S-0002, S-0003, S-0004 stay unreleased (judgement policy, 450 USD/week per the pack's figures) for the operator.
+- Items: S-0004
+- Seconds: 7
+- Cost: 0.2828 USD, estimated
+
+### 2026-12-09T18:25:45Z
+
+- Summary: I didn't publish a release for S-0004, because the `publish` permission is off. `system-flow.yaml` has no `orchestration` block, so every permission stays at its default of off.
+- Items: none
+- Seconds: 16
+- Cost: 0.1303 USD, estimated
+
+### 2026-12-09T18:48:24Z
+
+- Summary: S-0001 in review: close-out passed at c99be985, the head of story/S-0001. Left it in review for the operator. flai guard refused the accept dry run because orchestration.permissions.accept_reviews is off; system-flow.yaml has no orchestration block. publish is off too, so no release evaluation.
+- Items: S-0001
+- Seconds: 28
+- Cost: 0.5707 USD, estimated
+
+### 2026-12-09T18:48:41Z
+
+- Summary: I didn't accept S-0001, because orchestrator acceptance is turned off. It is still in review, waiting for you.
+- Items: none
+- Seconds: 17
+- Cost: 0.1506 USD, estimated
+
 ## Refusals
 
 ### 2026-12-09T16:52:46Z
@@ -413,4 +441,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-09T18:21:51Z
 
 - Call: `accept S-0004`
+- Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-09T18:25:27Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-09T18:48:02Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-09T18:48:21Z
+
+- Call: `accept S-0001`
 - Needs: orchestration.permissions.accept_reviews

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 486
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 22
-      output: 180
-      cache_read: 1787384
-      cache_write: 21095
-      cost: 0.7126
+      output: 6400
+      cache_read: 1873110
+      cache_write: 29704
+      cost: 0.7182
 ---
 # T-0010 Test that every addon requires each addon its install calls
 

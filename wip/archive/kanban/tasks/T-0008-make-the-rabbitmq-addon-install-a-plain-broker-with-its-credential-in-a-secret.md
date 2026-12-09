@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 116
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 26
-      output: 197
-      cache_read: 2056992
-      cache_write: 26417
-      cost: 0.8209
+      output: 7373
+      cache_read: 2157866
+      cache_write: 34220
+      cost: 0.8274
 ---
 # T-0008 Make the rabbitmq addon install a plain broker with its credential in a Secret
 

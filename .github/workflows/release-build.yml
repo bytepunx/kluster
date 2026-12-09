@@ -1,12 +1,18 @@
 name: Release Build
 
+# flai release --pending tags each component as <name>/vX.Y.Z and pushes the
+# tags (design/conventions/git.md). A kluster/v* tag is a CLI release: this
+# workflow creates its GitHub Release, which install.sh finds through
+# releases/latest, and uploads the binaries built with the version stripped of
+# its kluster/ prefix.
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'kluster/v*'
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Release tag to build and upload (e.g. v1.0.0)'
+      tag:
+        description: 'Release tag to build and upload (e.g. kluster/v1.4.0)'
         required: true
         type: string
 
@@ -22,16 +28,19 @@ jobs:
       id-token: write # required by actions/attest-build-provenance
       attestations: write
     env:
-      VERSION: ${{ inputs.version || github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.version || github.ref }}
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: kluster/go.mod
           cache: true
+
+      - name: Version from tag
+        run: echo "VERSION=${TAG#kluster/}" >> "$GITHUB_ENV"
 
       - name: Build binaries
         run: |
@@ -56,7 +65,13 @@ jobs:
         with:
           subject-path: dist/*
 
-      - name: Upload to release
+      - name: Create the release and upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload ${VERSION} dist/*
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --latest \
+              --title "kluster ${VERSION}" \
+              --notes "kluster ${VERSION}. See CHANGELOG.md for what changed."
+          fi
+          gh release upload "$TAG" dist/* --clobber

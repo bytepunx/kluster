@@ -1,6 +1,6 @@
 ---
 title: Git
-updated: 2026-12-03
+updated: 2026-12-10
 audience: agent
 order: 70
 status: active
@@ -56,3 +56,5 @@ How history is made in this repository.
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- In the main checkout, never set aside or discard uncommitted changes under `wip/`: while `git status` lists any there, do not run `git stash`, `git switch` or `git checkout` to another branch, `git reset --hard`, or anything with `--autostash`. Commit them first; an agent asks the operator. flai keeps the board there uncommitted between acceptances, and a stash on 2026-12-09 took S-0003's task list from under the planner writing it ([I-0002](../issues/I-0002-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md)).

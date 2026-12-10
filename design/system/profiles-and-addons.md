@@ -1,6 +1,6 @@
 ---
 title: Profiles and addons
-updated: 2026-12-09
+updated: 2026-12-10
 status: active
 topics: [kluster-lib]
 ---
@@ -170,6 +170,8 @@ UI at `argocd.<trust-domain>`. The admin password is bcrypt-hashed at install.
 ## Chart-version pinning
 
 `kluster-lib/versions/` resolves every catalog entry to a version and saves them to `~/.config/kluster/chart-versions.yaml` (mode `0600` in a `0700` directory) the first time `kluster up` finds no file. Later runs reuse the file. `kluster charts update` fetches again.
+
+`Ensure`, which `kluster up` calls before it creates a cluster, never lets through a SPIRE chart the `spire` addon's values and readiness check do not support. A `spire` pin older than 0.31.1, or a `spire-crds` pin older than 0.6.1, is raised to that version, as is one that is absent or not a version. `Ensure` saves the file, says on stderr what changed, and leaves every other pin as it was. A change to the addon that needs a newer chart raises `oldestSpire` and `oldestSpireCRDs` in `kluster-lib/versions/versions.go`.
 
 | Source | How the version is found | Entries |
 |--------|--------------------------|---------|

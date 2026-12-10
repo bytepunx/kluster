@@ -1,6 +1,6 @@
 ---
 title: Users guide
-updated: 2026-12-09
+updated: 2026-12-10
 status: active
 ---
 
@@ -415,7 +415,13 @@ Note also that any addon not in `versions.Catalog` (currently just `signet`, sin
 
 Run `kluster charts update` when you want to pull in newer chart versions.
 
-**Upgrading from a kluster that installed SPIRE from `spiffe/helm-charts`:** run `kluster charts update` once. SPIRE now comes from SPIFFE's maintained repository, `https://spiffe.github.io/helm-charts-hardened/`, as two charts, `spire-crds` then `spire`. A versions file written before the move pins `spire: 0.13.0` from the retired repository and has no `spire-crds`; `kluster up` warns about the missing entry until you update.
+**Upgrading from kluster 1.3.x or earlier:** run `kluster up` as usual; there is nothing to change by hand. SPIRE now comes from SPIFFE's maintained repository, `https://spiffe.github.io/helm-charts-hardened/`, as two charts, `spire-crds` then `spire`. A versions file from before that move pins `spire: 0.13.0` and has no `spire-crds`. Before it creates the cluster, `kluster up` raises a `spire` pin older than 0.31.1 to 0.31.1 and an absent or older `spire-crds` pin to 0.6.1, saves the file, and says so:
+
+```text
+warning: /home/you/.config/kluster/chart-versions.yaml pinned SPIRE charts this kluster does not support — now pins spire-crds 0.6.1 (was unpinned), spire 0.31.1 (was 0.13.0)
+```
+
+Every other pin stays as it was. If your team shares the file, commit the updated copy. To refresh all the charts as well, run `kluster charts update`.
 
 ---
 

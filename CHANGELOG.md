@@ -5,6 +5,7 @@
 ## Unreleased
 
 * Releases are cut by `flai release --pending` as `kluster/vX.Y.Z` tags continuing from v1.4.0; release-please is retired (S-0007).
+* `kluster up` brings a chart versions file from 1.3.x forward: it raises unsupported or missing SPIRE pins to `spire` 0.31.1 and `spire-crds` 0.6.1 before creating the cluster, and leaves every other pin (S-0008).
 
 ## [1.4.0](https://github.com/bytepunx/kluster/compare/v1.3.1...v1.4.0) (2026-12-09)
 

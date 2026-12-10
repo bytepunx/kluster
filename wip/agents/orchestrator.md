@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 16.7450
-accrued_seconds: 893
-tasks_completed: 72
-last_run: 2026-12-10T20:25:37Z
+accrued_cost: 17.8383
+accrued_seconds: 955
+tasks_completed: 78
+last_run: 2026-12-10T20:49:04Z
 ---
 
 # Orchestrator activity
@@ -515,6 +515,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 11
 - Cost: 0.1181 USD, estimated
+
+### 2026-12-10T20:36:14Z
+
+- Summary: Release due after S-0008 was accepted: published nothing, because orchestration.permissions.publish is off (system-flow.yaml has no orchestration block). Policy judgement, not met by itself: 1 accepted story unreleased, 0 USD/week, S-0008 unvalued. Releasing is the operator's.
+- Items: S-0008
+- Seconds: 5
+- Cost: 0.1043 USD, estimated
+
+### 2026-12-10T20:36:30Z
+
+- Summary: I published nothing: `system-flow.yaml` has no `orchestration` block, so my `publish` permission is off.
+- Items: none
+- Seconds: 16
+- Cost: 0.1981 USD, estimated
+
+### 2026-12-10T20:37:13Z
+
+- Summary: S-0009 planned (T-0032 to T-0038): took no action. system-flow.yaml has no orchestration block, so every permission is off; plan thread TH-0017 is left to the operator. S-0009 is already in progress.
+- Items: S-0009
+- Seconds: 8
+- Cost: 0.1982 USD, estimated
+
+### 2026-12-10T20:37:28Z
+
+- Summary: I took no action on S-0009's plan. `system-flow.yaml` has no `orchestration` block, so all my permissions are off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1884 USD, estimated
+
+### 2026-12-10T20:48:53Z
+
+- Summary: S-0005 left in review for the operator: its close-out passed at f0d9846, the branch's head, and both criteria are ticked, but system-flow.yaml has no orchestration section, so accept_reviews and answer_threads are off. Its plan threads TH-0008 and TH-0010 are open and block acceptance.
+- Items: S-0005
+- Seconds: 7
+- Cost: 0.2080 USD, estimated
+
+### 2026-12-10T20:49:04Z
+
+- Summary: S-0005 is still in review and waits for you to accept it. I did not accept it because `system-flow.yaml` has no `orchestration` section, so all my permissions are off.
+- Items: none
+- Seconds: 11
+- Cost: 0.1963 USD, estimated
 
 ## Refusals
 

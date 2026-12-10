@@ -3,19 +3,42 @@ id: S-0005
 type: story
 nature: improvement
 title: "flai check finds `item.parent-list` outside the story at close-out"
-status: backlog
+status: done
 owner: alex
 created: 2026-12-09T17:16:09Z
-updated: 2026-12-10T20:46:16Z
-transitions: []
+updated: 2026-12-10T20:50:57Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:46:21Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T20:46:26Z
+    by: agent-S-0005
+  - to: review
+    at: 2026-12-10T20:48:11Z
+    by: agent-S-0005
+  - to: done
+    at: 2026-12-10T20:50:57Z
+    by: alex
 tags: []
-touches: [wip/kanban/stories/S-0003-install-spire-from-the-maintained-hardened-charts-and-keep-it-on-the-latest.md, design/conventions/git.md, design/issues/I-0002-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md, design/issues/summary.md]
+touches: [design/conventions/git.md, design/issues/I-0002-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md, design/issues/summary.md]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 110
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      hand_edits: 1
+      work: 9
+  models:
+    - model: claude-opus-5-5
+      input: 24
+      output: 4167
+      cache_read: 919160
+      cache_write: 113851
+      cost: 1.1781
   strategic:
     - kind: planner
       seconds: 9
@@ -28,15 +51,15 @@ usage:
           cache_write: 4344
           cost: 0.0859
     - kind: orchestrator
-      seconds: 14
+      seconds: 21
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 179
-          cache_read: 554206
-          cache_write: 77468
-          cost: 0.6118
+          input: 24
+          output: 217
+          cache_read: 691483
+          cache_write: 145354
+          cost: 0.8198
 forecast:
   duration: 1h
   delivery: 2026-12-10T22:03:00Z
@@ -54,8 +77,8 @@ finalized:
 This story remediates [I-0002](../../../design/issues/I-0002-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md), "flai check finds `item.parent-list` outside the story at close-out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0002 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0002 is closed with `flai issue close I-0002 --reason` saying what fixed it
+- [x] The cause I-0002 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0002 is closed with `flai issue close I-0002 --reason` saying what fixed it
 
 ## Tasks
 - T-0020 Restore S-0003's task list so flai check reports no item.parent-list

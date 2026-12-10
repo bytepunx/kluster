@@ -4,10 +4,10 @@ title: S-0005 needs cost of delay inputs
 anchor:
   path: wip/kanban/stories/S-0005-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md
   item: S-0005
-status: open
-participants: [planner-S-0005]
+status: resolved
+participants: [planner-S-0005, alex]
 created: 2026-12-09T17:17:50Z
-updated: 2026-12-09T17:17:50Z
+updated: 2026-12-10T20:50:57Z
 ---
 
 # TH-0008 S-0005 needs cost of delay inputs
@@ -28,3 +28,6 @@ flai edit S-0005 --time-lost-per-cycle 10m
 ```
 
 Or give other figures. I write the value once the inputs are in.
+
+### 2026-12-10T20:50:57Z alex
+Resolved: S-0005 was accepted

@@ -3,12 +3,18 @@ id: T-0017
 type: task
 nature: improvement
 title: Declare a lint tier in system-flow.yaml's tests and prove flai test runs it
-status: backlog
+status: in-progress
 parent: S-0006
 owner: alex
 created: 2026-12-09T17:17:58Z
-updated: 2026-12-09T17:17:58Z
-transitions: []
+updated: 2026-12-10T20:48:58Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:48:57Z
+    by: agent-S-0006
+  - to: in-progress
+    at: 2026-12-10T20:48:58Z
+    by: agent-S-0006
 stream: S-0006
 tags: [tooling, lint, testing]
 touches: [system-flow.yaml]

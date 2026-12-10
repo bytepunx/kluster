@@ -3,15 +3,36 @@ id: T-0032
 type: task
 nature: feature
 title: Add the cluster state marker, a ConfigMap holding how far kluster up got
-status: backlog
+status: done
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:00Z
-updated: 2026-12-10T20:24:00Z
-transitions: []
+updated: 2026-12-10T20:48:32Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:36:18Z
+    by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T20:36:18Z
+    by: agent-S-0009
+  - to: done
+    at: 2026-12-10T20:48:32Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster-lib]
-touches: [kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go]
+touches: [kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, design/adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md, design/adrs/README.md, kluster-lib/addon/traefik.go]
+usage:
+  source: log
+  seconds: 734
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 15
+      output: 41
+      cache_read: 1044491
+      cache_write: 28327
+      cost: 0.425
 ---
 # T-0032 Add the cluster state marker, a ConfigMap holding how far kluster up got
 

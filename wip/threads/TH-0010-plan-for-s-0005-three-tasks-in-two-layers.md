@@ -4,10 +4,10 @@ title: "Plan for S-0005: three tasks in two layers"
 anchor:
   path: wip/kanban/stories/S-0005-flai-check-finds-item-parent-list-outside-the-story-at-close-out.md
   item: S-0005
-status: open
-participants: [planner-S-0005]
+status: resolved
+participants: [planner-S-0005, alex]
 created: 2026-12-09T17:18:34Z
-updated: 2026-12-09T17:18:34Z
+updated: 2026-12-10T20:50:57Z
 ---
 
 # TH-0010 Plan for S-0005: three tasks in two layers
@@ -49,3 +49,6 @@ T-0020 and T-0021 share no path and can run together.
 The stash `ceb40e2` also holds lost changes to S-0001's story file (15 lines), TH-0001 (33 lines), and `wip/agents/index.md`. Restoring them is yours, outside this story: inspect with `git stash show -p` and apply what is still wanted. Planners cannot run `git stash`.
 
 A fixer for `item.parent-list` in `flai check --fix` would belong upstream in flai, not here.
+
+### 2026-12-10T20:50:57Z alex
+Resolved: S-0005 was accepted

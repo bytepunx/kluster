@@ -3,12 +3,18 @@ id: T-0035
 type: task
 nature: feature
 title: Record progress in cluster.Up, resume an incomplete cluster, and report completeness in Status
-status: backlog
+status: in-progress
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:22Z
-updated: 2026-12-10T20:24:22Z
-transitions: []
+updated: 2026-12-10T20:50:56Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:50:56Z
+    by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T20:50:56Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster-lib]
 touches: [kluster-lib/cluster/cluster.go, kluster-lib/cluster/cluster_test.go]

@@ -3,15 +3,36 @@ id: T-0033
 type: task
 nature: remediation
 title: Make addon installs and the SVID probe safe to run again after an interrupted run
-status: backlog
+status: done
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:06Z
-updated: 2026-12-10T20:24:06Z
-transitions: []
+updated: 2026-12-10T20:48:32Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:36:18Z
+    by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T20:36:18Z
+    by: agent-S-0009
+  - to: done
+    at: 2026-12-10T20:48:32Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster-lib]
 touches: [kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go]
+usage:
+  source: log
+  seconds: 734
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 15
+      output: 76
+      cache_read: 1116774
+      cache_write: 69409
+      cost: 0.47
 ---
 # T-0033 Make addon installs and the SVID probe safe to run again after an interrupted run
 

@@ -3,30 +3,57 @@ id: S-0009
 type: story
 nature: remediation
 title: A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-10T06:31:10Z
-updated: 2026-12-10T20:35:50Z
-transitions: []
+updated: 2026-12-10T20:48:32Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:35:55Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T20:36:00Z
+    by: agent-S-0009
 tags: [kluster-lib]
-touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh]
+touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh, design/adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md, design/adrs/README.md, kluster-lib/addon/traefik.go]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 753
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-10
+      work: 8
+  models:
+    - model: claude-opus-5-5
+      input: 54
+      output: 227
+      cache_read: 3300905
+      cache_write: 251747
+      cost: 1.4076
   strategic:
-    - kind: orchestrator
-      seconds: 9
+    - kind: planner
+      seconds: 877
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 9
-          output: 55
-          cache_read: 189293
-          cache_write: 90174
-          cost: 0.2708
+          input: 46
+          output: 25090
+          cache_read: 3825558
+          cache_write: 216037
+          cost: 2.9954
+    - kind: orchestrator
+      seconds: 17
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 15
+          output: 91
+          cache_read: 322978
+          cache_write: 155211
+          cost: 0.469
 forecast:
   duration: 2h
   delivery: 2026-12-11T00:38:00Z

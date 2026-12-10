@@ -3,15 +3,35 @@ id: T-0020
 type: task
 nature: remediation
 title: Restore S-0003's task list so flai check reports no item.parent-list
-status: backlog
+status: done
 parent: S-0005
 owner: alex
 created: 2026-12-09T17:18:18Z
-updated: 2026-12-09T17:18:18Z
-transitions: []
+updated: 2026-12-10T20:46:51Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:46:45Z
+    by: agent-S-0005
+  - to: in-progress
+    at: 2026-12-10T20:46:45Z
+    by: agent-S-0005
+  - to: done
+    at: 2026-12-10T20:46:51Z
+    by: agent-S-0005
 stream: S-0005
 tags: [wip]
-touches: [wip/kanban/stories/S-0003-install-spire-from-the-maintained-hardened-charts-and-keep-it-on-the-latest.md]
+usage:
+  source: log
+  seconds: 6
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 1
+      output: 220
+      cache_read: 48483
+      cache_write: 6005
+      cost: 0.0621
 ---
 # T-0020 Restore S-0003's task list so flai check reports no item.parent-list
 

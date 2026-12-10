@@ -3,15 +3,36 @@ id: T-0016
 type: task
 nature: improvement
 title: Add scripts/lint.sh running golangci-lint and point make lint at it
-status: backlog
+status: done
 parent: S-0006
 owner: alex
 created: 2026-12-09T17:17:52Z
-updated: 2026-12-09T17:17:52Z
-transitions: []
+updated: 2026-12-10T20:48:57Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:48:27Z
+    by: agent-S-0006
+  - to: in-progress
+    at: 2026-12-10T20:48:27Z
+    by: agent-S-0006
+  - to: done
+    at: 2026-12-10T20:48:57Z
+    by: agent-S-0006
 stream: S-0006
 tags: [tooling, lint]
 touches: [scripts/lint.sh, Makefile, scripts/README.md]
+usage:
+  source: log
+  seconds: 30
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-opus-5-5
+      input: 4
+      output: 10
+      cache_read: 233914
+      cache_write: 8551
+      cost: 0.0961
 ---
 # T-0016 Add scripts/lint.sh running golangci-lint and point make lint at it
 

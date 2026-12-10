@@ -3,15 +3,36 @@ id: T-0021
 type: task
 nature: remediation
 title: Add a project rule that the main checkout is never stashed or switched while flai holds wip changes
-status: backlog
+status: done
 parent: S-0005
 owner: alex
 created: 2026-12-09T17:18:21Z
-updated: 2026-12-09T17:18:21Z
-transitions: []
+updated: 2026-12-10T20:46:50Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:46:45Z
+    by: agent-S-0005
+  - to: in-progress
+    at: 2026-12-10T20:46:45Z
+    by: agent-S-0005
+  - to: done
+    at: 2026-12-10T20:46:50Z
+    by: agent-S-0005
 stream: S-0005
 tags: [conventions]
 touches: [design/conventions/git.md]
+usage:
+  source: log
+  seconds: 5
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 1
+      output: 220
+      cache_read: 48483
+      cache_write: 6005
+      cost: 0.0621
 ---
 # T-0021 Add a project rule that the main checkout is never stashed or switched while flai holds wip changes
 

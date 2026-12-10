@@ -3,12 +3,18 @@ id: T-0018
 type: task
 nature: improvement
 title: Document the lint tier and golangci-lint in the contributors guide and design/tech
-status: backlog
+status: in-progress
 parent: S-0006
 owner: alex
 created: 2026-12-09T17:18:04Z
-updated: 2026-12-09T17:18:04Z
-transitions: []
+updated: 2026-12-10T20:48:58Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:48:58Z
+    by: agent-S-0006
+  - to: in-progress
+    at: 2026-12-10T20:48:58Z
+    by: agent-S-0006
 stream: S-0006
 tags: [docs, lint]
 touches: [docs/contributors/index.md, design/tech/golangci-lint.md, design/tech/README.md]

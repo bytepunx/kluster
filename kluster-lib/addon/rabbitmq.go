@@ -81,6 +81,12 @@ const (
 // "$RABBITMQ_USERNAME"`, never add_user, and RabbitMQ's own bootstrap creates
 // exactly the user RABBITMQ_USERNAME names, so the account exists when the
 // script changes its password.
+//
+// customReadinessProbe is the chart's own probe, but fails while the image's
+// first-boot setup runs. Setup starts the broker to change that password, then
+// stops it and starts it again for good: the chart's probe passes on the first
+// start, so the pod counts as ready just before its broker goes down. While
+// setup runs, the container's first process is the image's entrypoint.sh.
 const rabbitmqValues = `
 replicaCount: 1
 
@@ -102,6 +108,22 @@ persistence:
 
 metrics:
   enabled: false
+
+customReadinessProbe:
+  initialDelaySeconds: 10
+  timeoutSeconds: 20
+  periodSeconds: 10
+  failureThreshold: 3
+  exec:
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        if grep -q entrypoint.sh /proc/1/cmdline; then
+          echo "RabbitMQ's first-boot setup is running"
+          exit 1
+        fi
+        curl -sSf --user "%[3]s:$(< "$RABBITMQ_PASSWORD_FILE")" http://127.0.0.1:15672/api/health/checks/local-alarms
 `
 
 // RabbitMQAddon installs a plain, shared RabbitMQ broker that calls nothing

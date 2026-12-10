@@ -1,8 +1,12 @@
 package addon
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+
+	corev1 "k8s.io/api/core/v1"
+	sigsyaml "sigs.k8s.io/yaml"
 )
 
 func TestRabbitMQCredentialsData(t *testing.T) {
@@ -64,5 +68,30 @@ func TestGenerateRabbitMQBootstrapCredential(t *testing.T) {
 	}
 	if p1 == "" || u1 == u2 || p1 == p2 {
 		t.Errorf("credentials are not fresh: %q/%q then %q/%q", u1, p1, u2, p2)
+	}
+}
+
+func TestRabbitMQReadinessProbeFailsDuringFirstBootSetup(t *testing.T) {
+	var values struct {
+		CustomReadinessProbe corev1.Probe `json:"customReadinessProbe"`
+	}
+	raw := fmt.Sprintf(rabbitmqValues, rabbitmqImageRepo, rabbitmqImageTag, "rmq-abc", "s3cret")
+	if err := sigsyaml.UnmarshalStrict([]byte(raw), &map[string]any{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := sigsyaml.Unmarshal([]byte(raw), &values); err != nil {
+		t.Fatal(err)
+	}
+	if values.CustomReadinessProbe.Exec == nil {
+		t.Fatal("no exec readiness probe in the values")
+	}
+	command := strings.Join(values.CustomReadinessProbe.Exec.Command, " ")
+	for _, want := range []string{"grep -q entrypoint.sh /proc/1/cmdline", "--user \"rmq-abc:", "/api/health/checks/local-alarms"} {
+		if !strings.Contains(command, want) {
+			t.Errorf("readiness probe lacks %q:\n%s", want, command)
+		}
+	}
+	if strings.Contains(command, "s3cret") {
+		t.Error("readiness probe holds the password, which the pod's spec would show")
 	}
 }

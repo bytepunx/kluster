@@ -149,7 +149,7 @@ A plain, shared broker: single node with the management UI, running `bitnamilega
 | `amqp-uri` | `amqp://<username>:<password>@<host>:5672/`, the default vhost |
 | `management-uri` | `http://<host>:15672` |
 
-`Ready` waits for the StatefulSet's pod to be ready.
+`Ready` waits for the StatefulSet's pod to be ready. The addon gives the chart its own readiness probe: on first boot the image starts the broker to set its password, stops it, and starts it again, and the chart's probe passes on that first start, so the pod would count as ready just before its broker goes down. The addon's probe fails while that setup runs.
 
 ### `rabbitmq-topology-operator`
 

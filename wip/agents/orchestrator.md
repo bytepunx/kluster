@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 14.9744
-accrued_seconds: 810
-tasks_completed: 64
-last_run: 2026-12-09T19:09:09Z
+accrued_cost: 16.7450
+accrued_seconds: 893
+tasks_completed: 72
+last_run: 2026-12-10T20:25:37Z
 ---
 
 # Orchestrator activity
@@ -460,6 +460,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 16
 - Cost: 0.1451 USD, estimated
 
+### 2026-12-10T02:35:16Z
+
+- Summary: TH-0016 (plan for S-0008, cost of delay inputs) left to the operator: system-flow.yaml has no orchestration block, so plan_backlog_stories, set_cost_of_delay, and answer_threads are all off.
+- Items: S-0008
+- Seconds: 9
+- Cost: 0.3515 USD, estimated
+
+### 2026-12-10T02:35:31Z
+
+- Summary: I didn't act on TH-0016, so the S-0008 plan and its cost of delay are still waiting for you.
+- Items: none
+- Seconds: 15
+- Cost: 0.1318 USD, estimated
+
+### 2026-12-10T04:06:48Z
+
+- Summary: Reason planned:S-0008 (planner wrote T-0030, T-0031; plan thread TH-0016 asks for cost of delay inputs): took no action. system-flow.yaml has no orchestration block, so plan_backlog_stories, answer_threads, set_cost_of_delay and promote_to_ready are all off; TH-0016 stays the operator's.
+- Items: S-0008
+- Seconds: 10
+- Cost: 0.4595 USD, estimated
+
+### 2026-12-10T04:07:02Z
+
+- Summary: I took no action on S-0008, because none of my permissions are on.
+- Items: none
+- Seconds: 14
+- Cost: 0.0830 USD, estimated
+
+### 2026-12-10T20:23:58Z
+
+- Summary: No action on S-0008 or S-0009: system-flow.yaml has no orchestration block, so accept_reviews, finalize_drafts, and every other permission are off. S-0008 stays in review: its last flai verify passed at its branch head 160b2b01824a, and the queue lists TH-0016 as unresolved. S-0009 stays a draft: flai promote --drafts says it lacks a cost of delay value, and its planner was still running.
+- Items: S-0008, S-0009
+- Seconds: 7
+- Cost: 0.1944 USD, estimated
+
+### 2026-12-10T20:24:09Z
+
+- Summary: I changed nothing on either story. `system-flow.yaml` has no `orchestration` block, so all my permissions are off and both stories need you.
+- Items: none
+- Seconds: 11
+- Cost: 0.2587 USD, estimated
+
+### 2026-12-10T20:25:26Z
+
+- Summary: Left TH-0017 (plan for S-0009) to the operator and changed nothing: system-flow.yaml has no orchestration section, so plan_backlog_stories, answer_threads, and every other permission are off.
+- Items: S-0009, TH-0017
+- Seconds: 6
+- Cost: 0.1736 USD, estimated
+
+### 2026-12-10T20:25:37Z
+
+- Summary: I took no action on TH-0017, the plan for S-0009; it stays with you. `system-flow.yaml` has no `orchestration` section, so every permission of mine is off, including `plan_backlog_stories` and `answer_threads`.
+- Items: none
+- Seconds: 11
+- Cost: 0.1181 USD, estimated
+
 ## Refusals
 
 ### 2026-12-09T16:52:46Z
@@ -563,6 +619,16 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Needs: none
 
 ### 2026-12-09T19:08:49Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-10T02:35:12Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-10T04:06:44Z
 
 - Call: `flai manifest get orchestration`
 - Needs: none

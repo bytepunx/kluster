@@ -6,13 +6,34 @@ title: A kluster up that stops after creating the cluster leaves it missing prof
 status: backlog
 owner: alex
 created: 2026-12-10T06:31:10Z
-updated: 2026-12-10T06:31:10Z
+updated: 2026-12-10T20:24:40Z
 transitions: []
 tags: [kluster-lib]
-touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md]
+touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh]
 agent:
   harness: claude-code
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 9
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 9
+          output: 55
+          cache_read: 189293
+          cache_write: 90174
+          cost: 0.2708
 draft: true
+forecast:
+  duration: 2h
+  delivery: 2026-12-10T23:30:00Z
+  basis: "flai forecast's 16m (median 95 s per unit over 5 done stories, size 10) raised to 2h: seven tasks over three Go packages, plus a cluster-tier test that takes minutes a run; delivery moved to match."
+  by: planner-S-0009
+  at: 2026-12-10T20:23:36Z
 ---
 # S-0009 A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish
 
@@ -36,9 +57,46 @@ Make a half-made cluster visible, and make it possible to finish it without dest
 - [ ] docs/users/index.md and the changelog's Unreleased section describe the incomplete state and how to finish it.
 
 ## Tasks
+- T-0032 Add the cluster state marker, a ConfigMap holding how far kluster up got
+- T-0033 Make addon installs and the SVID probe safe to run again after an interrupted run
+- T-0034 Make the authstar profile's Configure safe to run again after a failed run
+- T-0035 Record progress in cluster.Up, resume an incomplete cluster, and report completeness in Status
+- T-0036 Show completeness in kluster status and the resume in kluster up
+- T-0037 Describe the incomplete state and the resume in the user guide, changelog, and design
+- T-0038 Kill and resume a kluster up in the cluster test tier
 
 ## Notes
 
 Reported from authstar on 2026-12-10 while diagnosing its failed promotion of main (authstar TH-0217): `.flai-cache/kluster/logs/authstar/deploy.log` in authstar. Related: S-0008, the spire pin failure that left the same cluster half-made earlier the same day. That one fails before creating the cluster once fixed. This story covers any addon failure or interruption after the cluster is created.
 
 A way to record progress, for the planner to weigh: write a marker into the cluster (for example a ConfigMap in `kube-system` holding the profile, addon list, and those done) as each addon becomes Ready and after `Configure`. `status` and a resumed `up` would read it, falling back to each addon's `Ready` check for clusters made before the marker existed.
+
+### Planning
+
+Approach: the marker, a ConfigMap in `kube-system`, written right after the cluster is created and after each addon's `Install`, each addon's `Ready`, and each profile's `Configure`. It records `Install` and `Ready` apart because `Ready` alone can pass on a half-finished `Install`: SPIRE's passes before `kluster-workload` is applied.
+
+Weighed and not followed: the `Ready` fallback for a cluster with no marker. Nothing records which profile such a cluster should have, and k3d lists clusters kluster did not make, so guessing could install addons into someone else's cluster. `status` shows it as `unknown`, and `up` refuses as today. The plan's thread asks the operator to overrule this if it is wrong.
+
+Touches:
+
+| Path | Source | Why |
+|------|--------|-----|
+| `kluster-lib/cluster/cluster.go` | declared | `Up` records progress and resumes; `Status` reports completeness; the failure guidance. |
+| `kluster/cmd/status.go`, `kluster/cmd/up.go` | declared | Status columns; the resumed `up`. |
+| `docs/users/index.md`, `CHANGELOG.md` | declared | Last criterion. |
+| `kluster-lib/cluster/cluster_test.go` | co-change | Tests of the failed and the resumed `Up`. |
+| `kluster-lib/cluster/state.go`, `state_test.go` | layout | New: the marker's type, read, and write. |
+| `kluster-lib/addon/release.go`, `release_test.go` | layout | New: clears a Helm release a killed run left pending, which Helm refuses to upgrade. |
+| `kluster-lib/addon/probe.go`, `kluster-lib/addon/signet.go` | layout, co-change | The probe pod's create fails if a killed run left the pod; signet's `Install` makes a new audit chain key each run. |
+| `kluster-lib/profile/authstar.go`, `authstar_services.go`, `authstar_services_test.go` | co-change, layout | A failed Job left by the first run fails the resumed `Configure` at once; operator tokens are regenerated on each run. |
+| `design/system/overview.md`, `design/system/profiles-and-addons.md` | design | Both describe `Up` as create-only; the first says a failure means `kluster down`. |
+| `scripts/cluster.sh` | layout | The cluster tier kills an `up` and resumes it, the only test that meets a real pending Helm release. |
+
+Left out: `kluster-lib/provider/`. `Provider.List` already says whether a cluster exists and runs. The ADR for the marker adds itself to the touches through `flai adr new --commit`; its folder is shared.
+
+Figures:
+
+- Forecast: `flai forecast` gave 16m. Raised to 2h: seven tasks over three Go packages and a cluster tier that takes minutes. S-0001, with six tasks, took 55m of cycle time. Delivery is flai's implied start plus 2h, and assumes the operator finalizes the stories ahead.
+- Cost of delay: no value yet. The story has no inputs and no epic, and `planning.hour_rate` is unset (TH-0007). Asked on the plan's thread.
+
+No `after`: the story reads nothing an open story writes. S-0008 changes `versions.Ensure`, which `Up` already calls, and this story's work does not depend on the change.

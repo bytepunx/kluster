@@ -106,7 +106,7 @@ func (*ClickHouseAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("clickhouse: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     clickhouseRelease,
 		ChartName:       clickhouseChart,
 		Namespace:       clickhouseNamespace,
@@ -115,7 +115,7 @@ func (*ClickHouseAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      clickhouseValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("clickhouse: helm install: %w", err)
 	}

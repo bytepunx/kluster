@@ -113,7 +113,7 @@ func (*SignetAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("signet: helm client: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     signetRelease,
 		ChartName:       signetChart,
 		Namespace:       signetNamespace,
@@ -123,7 +123,7 @@ func (*SignetAddon) Install(ctx context.Context, h ClusterHandle) error {
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
 		Timeout:         10 * time.Minute,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("signet: helm install: %w", err)
 	}

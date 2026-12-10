@@ -101,7 +101,7 @@ func (*ArgoCDAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("argocd: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     argoCDRelease,
 		ChartName:       argoCDChart,
 		Namespace:       argoCDNamespace,
@@ -111,7 +111,7 @@ func (*ArgoCDAddon) Install(ctx context.Context, h ClusterHandle) error {
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
 		Timeout:         15 * time.Minute,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("argocd: helm install: %w", err)
 	}

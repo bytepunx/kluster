@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	helmclient "github.com/mittwald/go-helm-client"
+	helmrelease "helm.sh/helm/v4/pkg/release/v1"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -149,5 +151,27 @@ func TestRemoveProbePod_WaitsUntilTheLeftoverIsGone(t *testing.T) {
 func TestRemoveProbePod_NoLeftover(t *testing.T) {
 	if err := removeProbePod(context.Background(), ClusterHandle{K8sClient: fake.NewClientset()}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// fakeHelm keeps the chart spec it is asked to install.
+type fakeHelm struct {
+	helmclient.Client
+	spec *helmclient.ChartSpec
+}
+
+func (f *fakeHelm) InstallOrUpgradeChart(_ context.Context, spec *helmclient.ChartSpec, _ *helmclient.GenericHelmOptions) (*helmrelease.Release, error) {
+	f.spec = spec
+	return nil, nil
+}
+
+// Helm fails an upgrade whose server-side apply setting is not one of these.
+func TestInstallOrUpgradeChart_SaysHowToApplySoAnUpgradeIsAccepted(t *testing.T) {
+	hc := &fakeHelm{}
+	if err := installOrUpgradeChart(context.Background(), hc, &helmclient.ChartSpec{ReleaseName: "r"}); err != nil {
+		t.Fatal(err)
+	}
+	if hc.spec.ReleaseName != "r" || hc.spec.ServerSideApply != "auto" {
+		t.Errorf("installed %q with server-side apply %q, want r with auto", hc.spec.ReleaseName, hc.spec.ServerSideApply)
 	}
 }

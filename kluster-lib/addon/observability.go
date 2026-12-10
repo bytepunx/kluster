@@ -60,7 +60,7 @@ func (*PrometheusAddon) Install(ctx context.Context, h ClusterHandle) error {
 	}); err != nil {
 		return fmt.Errorf("prometheus: add repo: %w", err)
 	}
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     prometheusRelease,
 		ChartName:       prometheusChart,
 		Namespace:       monitoringNamespace,
@@ -69,7 +69,7 @@ func (*PrometheusAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      prometheusValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("prometheus: helm install: %w", err)
 	}
@@ -154,7 +154,7 @@ func (*GrafanaAddon) Install(ctx context.Context, h ClusterHandle) error {
 	}); err != nil {
 		return fmt.Errorf("grafana: add repo: %w", err)
 	}
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     grafanaRelease,
 		ChartName:       grafanaChart,
 		Namespace:       monitoringNamespace,
@@ -163,7 +163,7 @@ func (*GrafanaAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      grafanaValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("grafana: helm install: %w", err)
 	}

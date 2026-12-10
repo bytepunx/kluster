@@ -78,7 +78,7 @@ func (*PostgresAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("postgres: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     postgresRelease,
 		ChartName:       postgresChart,
 		Namespace:       postgresNamespace,
@@ -87,7 +87,7 @@ func (*PostgresAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      postgresValuesYAML(h.Config.PostgresResourcesPreset),
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("postgres: helm install: %w", err)
 	}

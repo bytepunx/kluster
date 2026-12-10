@@ -67,7 +67,7 @@ func (*LokiAddon) Install(ctx context.Context, h ClusterHandle) error {
 	}); err != nil {
 		return fmt.Errorf("loki: add repo: %w", err)
 	}
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     lokiRelease,
 		ChartName:       lokiChart,
 		Namespace:       monitoringNamespace,
@@ -76,7 +76,7 @@ func (*LokiAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      lokiValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("loki: helm install: %w", err)
 	}
@@ -147,7 +147,7 @@ func (*TempoAddon) Install(ctx context.Context, h ClusterHandle) error {
 	}); err != nil {
 		return fmt.Errorf("tempo: add repo: %w", err)
 	}
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     tempoRelease,
 		ChartName:       tempoChart,
 		Namespace:       monitoringNamespace,
@@ -156,7 +156,7 @@ func (*TempoAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      tempoValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("tempo: helm install: %w", err)
 	}

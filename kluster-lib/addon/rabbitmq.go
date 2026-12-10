@@ -143,7 +143,7 @@ func (*RabbitMQAddon) Install(ctx context.Context, h ClusterHandle) error {
 
 	values := fmt.Sprintf(rabbitmqValues, rabbitmqImageRepo, rabbitmqImageTag, username, password)
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     rabbitmqRelease,
 		ChartName:       rabbitmqChart,
 		Namespace:       rabbitmqNamespace,
@@ -152,7 +152,7 @@ func (*RabbitMQAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      values,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("rabbitmq: helm install: %w", err)
 	}

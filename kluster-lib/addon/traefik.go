@@ -211,7 +211,7 @@ func installTraefikHelm(ctx context.Context, h ClusterHandle) error {
 	// readiness or service endpoints. This avoids a hang on kind where the
 	// LoadBalancer service never gets an external IP. Pod readiness is
 	// checked explicitly in Ready() instead.
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     traefikHelmRelease,
 		ChartName:       traefikHelmChart,
 		Namespace:       traefikNamespace,
@@ -221,7 +221,7 @@ func installTraefikHelm(ctx context.Context, h ClusterHandle) error {
 		DryRunStrategy:  helmaction.DryRunNone,
 		Timeout:         2 * time.Minute,
 		ValuesYaml:      traefikHelmValues,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("traefik-tls: helm install traefik: %w", err)
 	}

@@ -58,7 +58,7 @@ func (*SpireAddon) Install(ctx context.Context, h ClusterHandle) error {
 			spireValues(h.Config.TrustDomainOrDefault(), spireClusterNameFor(h.Config.Name))},
 	}
 	for _, c := range charts {
-		if _, err := hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+		if err := installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 			ReleaseName:     c.release,
 			ChartName:       c.chart,
 			Namespace:       spireNamespace,
@@ -67,7 +67,7 @@ func (*SpireAddon) Install(ctx context.Context, h ClusterHandle) error {
 			ValuesYaml:      c.values,
 			WaitStrategy:    "legacy",
 			DryRunStrategy:  helmaction.DryRunNone,
-		}, nil); err != nil {
+		}); err != nil {
 			return fmt.Errorf("spire: helm install %s: %w", c.release, err)
 		}
 	}

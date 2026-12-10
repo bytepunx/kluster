@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	helmclient "github.com/mittwald/go-helm-client"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -79,4 +80,17 @@ func releaseDeployed(ctx context.Context, h ClusterHandle, namespace, release st
 		return false, fmt.Errorf("list helm releases named %s/%s: %w", namespace, release, err)
 	}
 	return len(records.Items) > 0, nil
+}
+
+// installOrUpgradeChart installs the chart spec describes, or upgrades its
+// release when an earlier run installed it. Every addon installs its charts
+// through it.
+//
+// Helm refuses an upgrade that does not say whether to use server-side apply,
+// and go-helm-client leaves that unsaid. "auto" keeps to what the release's
+// last revision used, and changes nothing about a first install.
+func installOrUpgradeChart(ctx context.Context, hc helmclient.Client, spec *helmclient.ChartSpec) error {
+	spec.ServerSideApply = "auto"
+	_, err := hc.InstallOrUpgradeChart(ctx, spec, nil)
+	return err
 }

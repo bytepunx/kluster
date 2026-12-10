@@ -55,7 +55,7 @@ func (*CertManagerAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("cert-manager: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     certManagerRelease,
 		ChartName:       certManagerChart,
 		Namespace:       certManagerNamespace,
@@ -64,7 +64,7 @@ func (*CertManagerAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      certManagerValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("cert-manager: helm install: %w", err)
 	}

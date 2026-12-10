@@ -76,7 +76,7 @@ func (*DexAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("dex: add repo: %w", err)
 	}
 
-	_, err = hc.InstallOrUpgradeChart(ctx, &helmclient.ChartSpec{
+	err = installOrUpgradeChart(ctx, hc, &helmclient.ChartSpec{
 		ReleaseName:     dexRelease,
 		ChartName:       dexChart,
 		Namespace:       dexNamespace,
@@ -85,7 +85,7 @@ func (*DexAddon) Install(ctx context.Context, h ClusterHandle) error {
 		ValuesYaml:      dexValues,
 		WaitStrategy:    "legacy",
 		DryRunStrategy:  helmaction.DryRunNone,
-	}, nil)
+	})
 	if err != nil {
 		return fmt.Errorf("dex: helm install: %w", err)
 	}

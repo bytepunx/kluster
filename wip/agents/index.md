@@ -1,13 +1,13 @@
 ---
 title: Active streams
-updated: 2026-12-10T21:38:08Z
+updated: 2026-12-10T21:38:31Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0009](S-0009.md) | A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish | review | agent-S-0009 | 2026-12-10T21:26:49Z |
+| [S-0009](S-0009.md) | A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish | in-progress | agent-S-0009 | 2026-12-10T21:26:49Z |
 
 ## Strategic agents
 

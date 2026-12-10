@@ -3,10 +3,10 @@ id: S-0009
 type: story
 nature: remediation
 title: A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish
-status: review
+status: in-progress
 owner: alex
 created: 2026-12-10T06:31:10Z
-updated: 2026-12-10T21:26:49Z
+updated: 2026-12-10T21:38:31Z
 transitions:
   - to: ready
     at: 2026-12-10T20:35:55Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-10T21:26:49Z
     by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T21:38:31Z
+    by: flai
 tags: [kluster-lib]
 touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh, design/adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md, design/adrs/README.md, kluster-lib/addon/traefik.go, kluster-lib/cluster/lock.go, kluster/cmd/status_test.go, kluster-lib/addon/argocd.go, kluster-lib/addon/certmanager.go, kluster-lib/addon/clickhouse.go, kluster-lib/addon/dex.go, kluster-lib/addon/observability.go, kluster-lib/addon/postgres.go, kluster-lib/addon/rabbitmq.go, kluster-lib/addon/spire.go, kluster-lib/addon/tracing.go, design/issues/I-0006-the-cluster-tier-s-rabbitmq-credential-check-fails-intermittently-because-the.md, design/issues/summary.md]
 agent:
@@ -132,3 +135,4 @@ Figures:
 - Cost of delay: no value yet. The story has no inputs and no epic, and `planning.hour_rate` is unset (TH-0007). Asked on the plan's thread.
 
 No `after`: the story reads nothing an open story writes. S-0008 changes `versions.Ensure`, which `Up` already calls, and this story's work does not depend on the change.
+- 2026-12-10T21:38:31Z: moved to in-progress: rebase and resolve job S-0009-20261210T213821Z: story/S-0009's close-out after its clean rebase onto main stopped at lint with 1 finding; its output is in /home/alex/git/bytepunx/kluster/.flai-cache/verify/jobs/S-0009.log; its agent fixes it, closes out again, and moves it to review

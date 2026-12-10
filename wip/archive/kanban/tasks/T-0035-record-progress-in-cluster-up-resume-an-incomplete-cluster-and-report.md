@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 3
-      output: 1773
-      cache_read: 230667
-      cache_write: 9659
-      cost: 0.1515
+      input: 2
+      output: 1070
+      cache_read: 226878
+      cache_write: 5637
+      cost: 0.108
 ---
 # T-0035 Record progress in cluster.Up, resume an incomplete cluster, and report completeness in Status
 

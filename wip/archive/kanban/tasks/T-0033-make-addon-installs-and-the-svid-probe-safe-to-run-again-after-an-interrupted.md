@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 14
-      output: 9394
-      cache_read: 1222111
-      cache_write: 51175
-      cost: 0.8027
+      input: 11
+      output: 5671
+      cache_read: 1202036
+      cache_write: 29866
+      cost: 0.5723
 ---
 # T-0033 Make addon installs and the SVID probe safe to run again after an interrupted run
 

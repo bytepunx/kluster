@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 8496
-      cache_read: 1105314
-      cache_write: 46284
-      cost: 0.726
+      input: 10
+      output: 5129
+      cache_read: 1087157
+      cache_write: 27011
+      cost: 0.5176
 ---
 # T-0032 Add the cluster state marker, a ConfigMap holding how far kluster up got
 

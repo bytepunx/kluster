@@ -1,17 +1,16 @@
 ---
 title: Active streams
-updated: 2026-12-10T21:48:20Z
+updated: 2026-12-10T23:03:02Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0009](S-0009.md) | A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish | review | agent-S-0009 | 2026-12-10T21:40:28Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
-| [planner](planner.md) | 8 | 14.4909 USD | 8573 | 2026-12-10T20:36:03Z |
-| [orchestrator](orchestrator.md) | 88 | 19.7622 USD | 1066 | 2026-12-10T21:41:25Z |
+| [planner](planner.md) | 9 | 18.7520 USD | 9372 | 2026-12-10T21:51:40Z |
+| [orchestrator](orchestrator.md) | 92 | 20.5577 USD | 1110 | 2026-12-10T22:11:32Z |

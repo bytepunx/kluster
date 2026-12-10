@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 11
-      output: 7124
-      cache_read: 926801
-      cache_write: 38809
-      cost: 0.6087
+      input: 9
+      output: 4301
+      cache_read: 911577
+      cache_write: 22649
+      cost: 0.434
 ---
 # T-0034 Make the authstar profile's Configure safe to run again after a failed run
 

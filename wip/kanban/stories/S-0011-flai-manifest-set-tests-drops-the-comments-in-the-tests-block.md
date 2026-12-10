@@ -6,7 +6,7 @@ title: flai manifest set tests drops the comments in the tests block
 status: backlog
 owner: alex
 created: 2026-12-10T21:38:08Z
-updated: 2026-12-10T21:48:20Z
+updated: 2026-12-10T23:03:02Z
 transitions: []
 tags: []
 topics: [tooling]
@@ -18,16 +18,26 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 9
+    - kind: planner
+      seconds: 799
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 8
-          output: 54
-          cache_read: 166424
-          cache_write: 71470
-          cost: 0.2547
+          input: 130
+          output: 12897
+          cache_read: 7849477
+          cache_write: 235292
+          cost: 4.2611
+    - kind: orchestrator
+      seconds: 15
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 14
+          output: 89
+          cache_read: 300535
+          cache_write: 128947
+          cost: 0.4637
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -35,10 +45,10 @@ cost_of_delay:
     at: 2026-12-10T21:38:08Z
 forecast:
   duration: 5m
-  delivery: 2026-12-10T22:00:00Z
-  basis: "flai forecast: median 49 s per unit of size over 8 done stories, times size 5 (2 criteria, 3 touches); behind S-0009 and S-0010 in the pull order."
-  by: planner-S-0011
-  at: 2026-12-10T21:39:45Z
+  delivery: 2026-12-10T23:14:00Z
+  basis: "Its own forecast of 5m; 2nd in the pull order with an in-progress limit of 2, behind S-0010."
+  by: flai
+  at: 2026-12-10T23:03:02Z
 finalized:
   by: alex
   at: 2026-12-10T21:48:20Z

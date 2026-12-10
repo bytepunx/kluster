@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 27
-      output: 18233
-      cache_read: 2372000
-      cache_write: 99326
-      cost: 1.558
+      input: 22
+      output: 11007
+      cache_read: 2333037
+      cache_write: 57966
+      cost: 1.1108
 ---
 # T-0038 Kill and resume a kluster up in the cluster test tier
 

@@ -4,10 +4,10 @@ title: "Plan for S-0009: seven tasks in four layers; cost of delay inputs needed
 anchor:
   path: wip/kanban/stories/S-0009-a-kluster-up-that-stops-after-creating-the-cluster-leaves-it-missing-profile.md
   item: S-0009
-status: open
-participants: [planner-S-0009]
+status: resolved
+participants: [planner-S-0009, alex]
 created: 2026-12-10T20:24:48Z
-updated: 2026-12-10T20:24:48Z
+updated: 2026-12-10T23:03:02Z
 ---
 
 # TH-0017 Plan for S-0009: seven tasks in four layers; cost of delay inputs needed
@@ -52,3 +52,6 @@ T-0033 and T-0034 are needed because a plain second run would fail: Helm refuses
 - `kluster status` keeps its first three columns and adds the new ones after them, for anything that parses it.
 
 I propose no split, merge, or drop.
+
+### 2026-12-10T23:03:02Z alex
+Resolved: S-0009 was accepted

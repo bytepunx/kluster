@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 3
-      output: 1812
-      cache_read: 235689
-      cache_write: 9869
-      cost: 0.1548
+      input: 2
+      output: 1094
+      cache_read: 231817
+      cache_write: 5760
+      cost: 0.1104
 ---
 # T-0036 Show completeness in kluster status and the resume in kluster up
 

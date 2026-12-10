@@ -16,7 +16,7 @@ vet: ## go vet both modules
 	go vet github.com/bytepunx/kluster-lib/... github.com/bytepunx/kluster/...
 
 lint: ## golangci-lint both modules
-	golangci-lint run ./kluster-lib/... ./kluster/...
+	scripts/lint.sh
 
 tidy: ## go mod tidy both modules and sync the workspace
 	cd kluster-lib && go mod tidy
@@ -27,7 +27,7 @@ clean: ## Remove bin/kluster
 	rm -f $(BINARY)
 
 tools: ## Install golangci-lint
-	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 
 check: ## Validate the repo against the system-flow standard
 	scripts/check.sh

@@ -2,12 +2,12 @@
 id: I-0002
 title: "flai check finds `item.parent-list` outside the story at close-out"
 class: efficiency
-status: open
+status: closed
 count: 2
 cost: 3m
 first_reported: 2026-12-09T17:06:34Z
 last_reported: 2026-12-09T17:25:15Z
-updated: 2026-12-09T17:25:15Z
+updated: 2026-12-10T20:47:22Z
 ---
 
 # I-0002 flai check finds `item.parent-list` outside the story at close-out
@@ -32,3 +32,4 @@ T-0001's task_done stopped at check: item.parent-list on S-0003, whose ## Tasks 
 ## Remediation
 
 Story S-0005 remediates this issue, created from it at 2026-12-09T17:16:09Z.
+Closed 2026-12-10T20:47:22Z: Cause: a git stash in the main checkout on 2026-12-09 took S-0003's uncommitted task list while its untracked task files stayed. S-0003's agent restored the list, and flai check --strict reports no item.parent-list. S-0005 (T-0021) added a project rule to design/conventions/git.md against stashing or switching the main checkout over uncommitted wip/ changes. No Go test fits: the defect was in work-item data, not code.

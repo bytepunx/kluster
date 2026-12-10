@@ -265,6 +265,25 @@ kluster up [flags]
 
 Progress is displayed with per-step timing. On a warm machine with cached images, `spire` takes roughly 3 minutes.
 
+#### Finishing an incomplete cluster
+
+When `kluster up` fails or is stopped after it creates the cluster, the cluster stays, incomplete. [`kluster status`](#kluster-status) says so and names what is missing. Run the same `kluster up` again to finish it: it installs the missing addons, waits for each, and runs the profile's configuration. It leaves alone what is already installed and ready.
+
+```bash
+kluster up --profile authstar --name dev-authstar   # fails or is interrupted
+kluster up --profile authstar --name dev-authstar   # finishes it
+```
+
+`kluster up` refuses, and changes nothing, when the existing cluster:
+
+| Cluster | What to do |
+|---|---|
+| Is complete | Use it, or `kluster down` first to replace it |
+| Is incomplete, but was started with another profile, addons, trust domain, or Postgres preset | Run the command the error prints, or `kluster down` |
+| Is still being brought up by another `kluster up` | Wait for that one to end |
+| Is not running | Start it, or `kluster down` |
+| Has no record of its progress: an older kluster, or something else, made it, or it was stopped while the cluster itself was being created | `kluster down`, then `kluster up` |
+
 ---
 
 ### `kluster down`
@@ -286,7 +305,7 @@ If the cluster name was resolved from a `./kluster.yaml` in the current director
 
 ### `kluster status`
 
-Lists all clusters managed by the active provider.
+Lists all clusters managed by the active provider, and whether each holds everything its `kluster up` was to install.
 
 ```text
 kluster status
@@ -295,10 +314,19 @@ kluster status
 Output:
 
 ```text
-NAME          RUNNING  AGE
-dev-spire     yes      14m
-dev-authstar  yes      2h
+NAME          RUNNING  AGE      STATE       MISSING
+dev-spire     yes      14m3s    complete    -
+dev-authstar  yes      2h1m40s  incomplete  addons: clickhouse; configure: spire, signet, authstar
+old-spire     yes      97h5m2s  unknown     -
 ```
+
+| State | Meaning |
+|---|---|
+| `complete` | Every addon was installed and became ready, and every profile's configuration ran |
+| `incomplete` | `kluster up` failed or was stopped, or is still running. `MISSING` names the addons not installed and ready, and the profiles whose configuration has not run. See [Finishing an incomplete cluster](#finishing-an-incomplete-cluster). |
+| `unknown` | The cluster is not running, cannot be reached, or has no record of its progress, as one made by an older kluster has not |
+
+The state says how far `kluster up` got. It does not watch the addons of a complete cluster.
 
 ---
 

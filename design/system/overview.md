@@ -1,6 +1,6 @@
 ---
 title: System overview
-updated: 2026-12-09
+updated: 2026-12-10
 status: active
 topics: [all]
 ---
@@ -49,17 +49,25 @@ sequenceDiagram
     C->>C: resolve profiles, collect addons, topological sort
     Note over C: unknown names or cycles fail here, before anything is created
     C->>V: Ensure chart-versions.yaml
-    C->>Pr: Create cluster
-    C->>Pr: RESTConfig, build ClusterHandle
-    loop each addon in order
-        C->>A: Install, then Ready
+    alt no such cluster
+        C->>Pr: Create cluster
+        C->>C: write the state marker
+    else incomplete, same settings
+        C->>C: read the state marker, clear pending Helm releases
+    else any other
+        C-->>CLI: refuse
     end
-    loop each profile in dependency order
+    loop each addon in order, not yet installed and Ready
+        C->>A: Install, then Ready
+        C->>C: update the marker after each
+    end
+    loop each profile in dependency order, not yet configured
         C->>Pf: Configure
+        C->>C: update the marker
     end
 ```
 
-A failure after the cluster exists returns an error that tells the user to run `kluster down --name <name>` and retry, since the provider refuses to create a cluster that already exists. Ordering rules: [ADR-0004](../adrs/0004-profiles-compose-addons-installed-in-topological-order.md).
+The state marker is the ConfigMap `kluster-state` in `kube-system`, which records how far `Up` got ([ADR-0012](../adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md)). `kluster status` reads it to report each cluster as complete, incomplete, or unknown. A failure after it is first written returns an error that names both ways on: the same `kluster up` again, which finishes the cluster, or `kluster down`. A resume needs the profiles, addons, trust domain, and Postgres preset recorded in the marker. A per-user lock on the cluster's name, in kluster's cache folder, keeps a second `up` from resuming one still at work. Ordering rules: [ADR-0004](../adrs/0004-profiles-compose-addons-installed-in-topological-order.md).
 
 ## Principles
 

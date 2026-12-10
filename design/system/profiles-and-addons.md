@@ -33,6 +33,8 @@ type ConfigDefaulter interface {
 
 `Cluster.Up` resolves the profiles, then applies each one's `ApplyDefaults` in profile order, then validates the `ClusterConfig` with `ClusterConfig.Validate`, all before chart versions are resolved or a cluster is created. A value the caller set is never replaced, and an invalid value, the caller's or a profile's default, fails `kluster up` with nothing created.
 
+An addon's `Install` and a profile's `Configure` must be safe to run again on what an earlier run left, however far it got: a `kluster up` that finishes an incomplete cluster repeats the step the first one stopped in ([ADR-0012](../adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md)). `addon.ClearPendingReleases` first removes the Helm release records that run left pending, which Helm refuses to upgrade.
+
 `ClusterHandle` gives addons the REST config, typed and dynamic clients, a REST mapper, the `ClusterConfig`, and `HelmClientFor(namespace)`, which builds a namespace-scoped Helm client because Helm stores release state in the namespace its action config was built for. `ResetRESTMapper` forces discovery to run again: `ApplyManifest` calls it and retries once on a `NoKindMatchError`, so a CRD installed earlier in the same `kluster up` can be applied against. The mapper's own retry does not fire once discovery has succeeded once.
 
 An addon's `Requires()` names every addon its code calls into. `kluster-lib/addon/requires_test.go` enforces it: it parses the addon package and fails when an addon uses Signet without requiring `signet`, or reads `rabbitmq-credentials` without requiring `rabbitmq` ([ADR-0009](../adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md), which refines ADR-0004).

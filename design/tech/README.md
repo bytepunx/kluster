@@ -1,6 +1,6 @@
 ---
 title: Technology index
-updated: 2026-12-09
+updated: 2026-12-10
 status: active
 ---
 
@@ -20,4 +20,5 @@ One file per technology: version, where used, why chosen, what was considered.
 | Cobra, Viper | v1.10.2, v1.21.0 | `kluster` | [cli.md](cli.md) |
 | semver, logrus, x/crypto, yaml.v3 | see file | `kluster-lib` | [support-libraries.md](support-libraries.md) |
 | Node.js | 22 | `images/rabbitmq-provisioner` | [node.md](node.md) |
+| golangci-lint | v2 (CI: v2.12.2) | `make lint`, the `lint` test tier, CI | [golangci-lint.md](golangci-lint.md) |
 | Installed charts and images | per machine | clusters | [helm-charts.md](helm-charts.md) |

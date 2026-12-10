@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-12-09
+updated: 2026-12-10
 status: active
 ---
 
@@ -14,7 +14,7 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 |------|-----|
 | Go 1.26.3 or later | Building and testing |
 | Docker | `make cluster`, and running kluster at all |
-| golangci-lint | `make lint`; `make tools` installs it |
+| golangci-lint v2 | `make lint` and the `lint` tier, so every close-out that changes Go code; `make tools` installs it |
 | markdownlint-cli2 | `make lint-md` |
 | [flai](https://github.com/bytepunx/system-flow-template) | `make check`, and the story workflow |
 
@@ -28,7 +28,7 @@ kluster is a Go workspace (`go.work`) of two modules, `kluster-lib` (all automat
 | `make integration` | Builds kluster and resolves every chart and release manifest against its real upstream, in a throwaway `HOME`. Needs network, not Docker; about 20 seconds |
 | `make cluster` | Builds kluster, brings up a real k3d cluster with the `signet` profile (which includes `spire` and its SVID probe, and waits for signetd to come up unsealed) under a throwaway `HOME`, so chart versions resolve fresh and your own config is untouched, checks `status`, and tears it down. Then brings up `spire` with `--addon rabbitmq` and checks that `rabbitmq/rabbitmq-credentials` exists, that there is no `signet` namespace, and that the credential authenticates against the broker ([ADR-0009](../../design/adrs/0009-rabbitmq-is-a-shared-broker-independent-of-signet.md)). Needs Docker; takes about 12 minutes |
 | `make smoke` | Builds kluster and checks every command answers `--help` |
-| `make lint` | golangci-lint, configured by `.golangci.yml` |
+| `make lint` | `scripts/lint.sh`: golangci-lint over both modules, configured by `.golangci.yml` |
 | `make lint-md` | markdownlint over every markdown file |
 | `make check` | `flai check --strict`: the repository against the system-flow standard |
 | `make tidy` | `go mod tidy` in both modules, then `go work sync` |
@@ -39,7 +39,7 @@ The `kluster` module's `go.mod` replaces `github.com/bytepunx/kluster-lib` with 
 
 | Tier | Suite | Runs |
 |------|-------|------|
-| `markdown`, `test` | `static`, `behavior` | In every close-out, for the paths they select |
+| `markdown`, `lint`, `test` | `static`, `static`, `behavior` | In every close-out, for the paths they select |
 | `integration`, `smoke` | `integration`, `smoke` | In every close-out |
 | `cluster` | `cluster` | When a story that changes Go code enters review; its acceptance needs it passed. Not in the close-out, so a story's agent needs no Docker |
 

@@ -146,6 +146,9 @@ spec:
 	}
 
 	jobEnv := rabbitmqProvisionerEnv(trustDomain, "bootstrap")
+	if err := removeFailedJob(ctx, h, addon.RabbitMQNamespace, rabbitmqProvisionerJobName); err != nil {
+		return fmt.Errorf("remove failed bootstrap Job: %w", err)
+	}
 	if err := addon.ApplyManifest(ctx, h, rabbitmqProvisionerJobManifest(jobEnv)); err != nil {
 		return fmt.Errorf("apply bootstrap Job: %w", err)
 	}
@@ -233,6 +236,52 @@ func applyRoleBinding(ctx context.Context, h addon.ClusterHandle, rb *rbacv1.Rol
 		return err
 	}
 	return nil
+}
+
+// removeFailedJob deletes the named Job, with its pods, when an earlier run left
+// it failed, and waits until it is gone: applying its manifest again would not
+// restart it. A Job already being deleted is waited for too. A running or
+// complete Job, or none, is left alone.
+func removeFailedJob(ctx context.Context, h addon.ClusterHandle, namespace, name string) error {
+	jobs := h.K8sClient.BatchV1().Jobs(namespace)
+	job, err := jobs.Get(ctx, name, metav1.GetOptions{})
+	if apierrors.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("get job %s/%s: %w", namespace, name, err)
+	}
+
+	if job.DeletionTimestamp == nil {
+		if !jobFailed(job) {
+			return nil
+		}
+		// Foreground: the Job goes only once its pods have.
+		propagation := metav1.DeletePropagationForeground
+		err := jobs.Delete(ctx, name, metav1.DeleteOptions{PropagationPolicy: &propagation})
+		if err != nil && !apierrors.IsNotFound(err) {
+			return fmt.Errorf("delete failed job %s/%s: %w", namespace, name, err)
+		}
+	}
+
+	if err := wait.PollUntilContextTimeout(ctx, time.Second, 2*time.Minute, true,
+		func(ctx context.Context) (bool, error) {
+			_, err := jobs.Get(ctx, name, metav1.GetOptions{})
+			return apierrors.IsNotFound(err), nil
+		},
+	); err != nil {
+		return fmt.Errorf("wait for job %s/%s to be deleted: %w", namespace, name, err)
+	}
+	return nil
+}
+
+func jobFailed(job *batchv1.Job) bool {
+	for _, c := range job.Status.Conditions {
+		if c.Type == batchv1.JobFailed && c.Status == corev1.ConditionTrue {
+			return true
+		}
+	}
+	return false
 }
 
 func waitForJobComplete(ctx context.Context, h addon.ClusterHandle, namespace, name string) error {

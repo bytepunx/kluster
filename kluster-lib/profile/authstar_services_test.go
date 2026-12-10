@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,9 @@ import (
 	appsv1 "k8s.io/api/apps/v1"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/kubernetes/fake"
 	sigsyaml "sigs.k8s.io/yaml"
 
 	"github.com/bytepunx/kluster-lib/addon"
@@ -362,5 +366,99 @@ func TestRabbitMQAMQPURL_MissingKey(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), missing) {
 			t.Errorf("without %q: err = %v, want an error naming the key", missing, err)
 		}
+	}
+}
+
+func TestRemoveFailedJob(t *testing.T) {
+	const ns, name = "authstar", "some-job"
+	condition := func(c batchv1.JobConditionType) []batchv1.JobCondition {
+		return []batchv1.JobCondition{{Type: c, Status: corev1.ConditionTrue}}
+	}
+	tests := []struct {
+		name       string
+		conditions []batchv1.JobCondition
+		kept       bool
+	}{
+		{"failed is deleted", condition(batchv1.JobFailed), false},
+		{"complete is kept", condition(batchv1.JobComplete), true},
+		{"running is kept", nil, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := fake.NewClientset(&batchv1.Job{
+				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
+				Status:     batchv1.JobStatus{Conditions: tt.conditions},
+			})
+			ctx := context.Background()
+			if err := removeFailedJob(ctx, addon.ClusterHandle{K8sClient: client}, ns, name); err != nil {
+				t.Fatalf("removeFailedJob: %v", err)
+			}
+			_, err := client.BatchV1().Jobs(ns).Get(ctx, name, metav1.GetOptions{})
+			if tt.kept && err != nil {
+				t.Errorf("job was not kept: %v", err)
+			}
+			if !tt.kept && !apierrors.IsNotFound(err) {
+				t.Errorf("job was not deleted: get returned %v", err)
+			}
+		})
+	}
+
+	t.Run("absent is no error", func(t *testing.T) {
+		h := addon.ClusterHandle{K8sClient: fake.NewClientset()}
+		if err := removeFailedJob(context.Background(), h, ns, name); err != nil {
+			t.Errorf("removeFailedJob: %v", err)
+		}
+	})
+}
+
+func TestAuthStarDeployments_RollWhenTheBundleSeedChanges(t *testing.T) {
+	manifests := func(seedID string) map[string]string {
+		out := map[string]string{}
+		for _, spec := range authStarServiceSpecs("dev.cluster.local", "amqp://broker", seedID) {
+			m, err := deploymentManifest(spec)
+			if err != nil {
+				t.Fatalf("%s: %v", spec.Name, err)
+			}
+			out[spec.Name] = m
+		}
+		return out
+	}
+	first, second, again := manifests("one"), manifests("two"), manifests("one")
+	readsBundle := map[string]bool{"tower": true, "keep": true, "herald": true, "portcullis": true}
+	for _, name := range authStarServiceNames {
+		if changed := first[name] != second[name]; changed != readsBundle[name] {
+			t.Errorf("%s: manifest changed with the seed = %v, want %v", name, changed, readsBundle[name])
+		}
+		if first[name] != again[name] {
+			t.Errorf("%s: manifest differs for the same seed", name)
+		}
+	}
+}
+
+func TestDeploymentRolledOut(t *testing.T) {
+	one := int32(1)
+	deployment := func(status appsv1.DeploymentStatus) *appsv1.Deployment {
+		return &appsv1.Deployment{
+			ObjectMeta: metav1.ObjectMeta{Generation: 2},
+			Spec:       appsv1.DeploymentSpec{Replicas: &one},
+			Status:     status,
+		}
+	}
+	tests := []struct {
+		name   string
+		status appsv1.DeploymentStatus
+		want   bool
+	}{
+		{"new template not yet observed", appsv1.DeploymentStatus{ObservedGeneration: 1, Replicas: 1, UpdatedReplicas: 1, AvailableReplicas: 1}, false},
+		{"only the old pod is available", appsv1.DeploymentStatus{ObservedGeneration: 2, Replicas: 2, UpdatedReplicas: 1, AvailableReplicas: 1}, false},
+		{"new pod not yet available", appsv1.DeploymentStatus{ObservedGeneration: 2, Replicas: 1, UpdatedReplicas: 1}, false},
+		{"rolled out", appsv1.DeploymentStatus{ObservedGeneration: 2, Replicas: 1, UpdatedReplicas: 1, AvailableReplicas: 1}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := deploymentRolledOut(deployment(tt.status)); got != tt.want {
+				t.Errorf("deploymentRolledOut = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }

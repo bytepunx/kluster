@@ -60,6 +60,10 @@ const (
 	authStarBaseDomain = "authstar.app"
 )
 
+// authStarBundleSeedAnnotation marks the pods of a service that reads a Signet
+// bundle with the ID of the run that seeded it, so that a new seed rolls them.
+const authStarBundleSeedAnnotation = "kluster.bytepunx.dev/bundle-seed"
+
 // authStarServiceNames lists every AuthStar service deployed here, used to
 // provision one ServiceAccount per service (required for the SPIFFE ID
 // template in profile/spire.go's ClusterSPIFFEID to resolve correctly).
@@ -98,7 +102,13 @@ func configureAuthStarServices(ctx context.Context, h addon.ClusterHandle, cfg p
 		return fmt.Errorf("cross-service policies: %w", err)
 	}
 
-	if err := deployAuthStarServices(ctx, h, trustDomain, amqpURL); err != nil {
+	// Every run seeds new values, so every run has a new seed ID, which rolls
+	// the services an interrupted run already started on the old ones.
+	seedID, err := randomHexKey(8)
+	if err != nil {
+		return fmt.Errorf("generate bundle seed ID: %w", err)
+	}
+	if err := deployAuthStarServices(ctx, h, trustDomain, amqpURL, seedID); err != nil {
 		return fmt.Errorf("deploy services: %w", err)
 	}
 
@@ -181,6 +191,11 @@ func authStarDBConnectionString(db string) string {
 // writeAuthStarTokens — unlike every other value seeded here, an operator
 // token has no other recoverable copy: it goes straight into signet's SOPS
 // store with no Kubernetes Secret fallback).
+//
+// A run that resumes an incomplete cluster generates every value again. Data
+// the services of the interrupted run hashed into Postgres with the old peppers
+// or salt no longer matches, which is accepted: the cluster was never finished,
+// and its data is disposable.
 //
 // web/chronicle/steward/lookout are deliberately NOT seeded here even
 // though authstar-integration's own repo has secrets/config files
@@ -449,6 +464,9 @@ func runDBInitJob(ctx context.Context, h addon.ClusterHandle) error {
 	if err != nil {
 		return err
 	}
+	if err := removeFailedJob(ctx, h, authStarNamespace, authStarDBInitJobName); err != nil {
+		return err
+	}
 	if err := addon.ApplyManifest(ctx, h, manifest); err != nil {
 		return fmt.Errorf("apply db-init job: %w", err)
 	}
@@ -512,6 +530,7 @@ type serviceSpec struct {
 	Image          string
 	Port           int32
 	ServiceAccount string
+	PodAnnotations map[string]string
 	Env            []corev1.EnvVar
 	Volumes        []corev1.Volume
 	VolumeMounts   []corev1.VolumeMount
@@ -557,7 +576,7 @@ func deploymentManifest(spec serviceSpec) (string, error) {
 			Replicas: &replicas,
 			Selector: &metav1.LabelSelector{MatchLabels: map[string]string{"app": spec.Name}},
 			Template: corev1.PodTemplateSpec{
-				ObjectMeta: metav1.ObjectMeta{Labels: map[string]string{"app": spec.Name}},
+				ObjectMeta: metav1.ObjectMeta{Labels: map[string]string{"app": spec.Name}, Annotations: spec.PodAnnotations},
 				Spec: corev1.PodSpec{
 					ServiceAccountName: spec.ServiceAccount,
 					Containers: []corev1.Container{{
@@ -651,6 +670,8 @@ func marshalManifest(obj any) (string, error) {
 	return string(data), nil
 }
 
+// waitForDeploymentReady waits until the Deployment's current pod template is
+// rolled out, so that a pod of an earlier run's template does not count.
 func waitForDeploymentReady(ctx context.Context, h addon.ClusterHandle, namespace, name string) error {
 	return wait.PollUntilContextTimeout(ctx, 5*time.Second, 10*time.Minute, true,
 		func(ctx context.Context) (bool, error) {
@@ -658,23 +679,40 @@ func waitForDeploymentReady(ctx context.Context, h addon.ClusterHandle, namespac
 			if err != nil {
 				return false, nil
 			}
-			return d.Status.ReadyReplicas >= 1, nil
+			return deploymentRolledOut(d), nil
 		},
 	)
 }
 
+func deploymentRolledOut(d *appsv1.Deployment) bool {
+	want := int32(1)
+	if d.Spec.Replicas != nil {
+		want = *d.Spec.Replicas
+	}
+	st := d.Status
+	return st.ObservedGeneration >= d.Generation &&
+		st.UpdatedReplicas >= want &&
+		st.Replicas <= st.UpdatedReplicas &&
+		st.AvailableReplicas >= want
+}
+
 // --- deployment orchestration ---
 
-func deployAuthStarServices(ctx context.Context, h addon.ClusterHandle, trustDomain, amqpURL string) error {
-	specs := []serviceSpec{
+// authStarServiceSpecs describes the eight services. seedID identifies the run
+// that seeded the Signet bundles the first four read.
+func authStarServiceSpecs(trustDomain, amqpURL, seedID string) []serviceSpec {
+	bundleSeed := map[string]string{authStarBundleSeedAnnotation: seedID}
+	return []serviceSpec{
 		{
 			Name: "tower", Image: "docker.io/bytepunx/authstar-tower:latest", Port: 8080, ServiceAccount: "tower",
-			Env:          signetEnvVars(trustDomain, true),
-			Volumes:      []corev1.Volume{spiffeCSIVolume()},
-			VolumeMounts: []corev1.VolumeMount{spiffeCSIVolumeMount()},
+			PodAnnotations: bundleSeed,
+			Env:            signetEnvVars(trustDomain, true),
+			Volumes:        []corev1.Volume{spiffeCSIVolume()},
+			VolumeMounts:   []corev1.VolumeMount{spiffeCSIVolumeMount()},
 		},
 		{
 			Name: "keep", Image: "docker.io/bytepunx/authstar-keep:latest", Port: 8080, ServiceAccount: "keep",
+			PodAnnotations: bundleSeed,
 			// admin=true here: keep's own signet-admin wiring also calls
 			// signet's GitOpsService on the admin port (8444), not the
 			// workload port (8443) getServiceBundle uses.
@@ -684,6 +722,7 @@ func deployAuthStarServices(ctx context.Context, h addon.ClusterHandle, trustDom
 		},
 		{
 			Name: "herald", Image: "docker.io/bytepunx/authstar-herald:latest", Port: 8080, ServiceAccount: "herald",
+			PodAnnotations: bundleSeed,
 			// admin=true here: herald's own /operator/rotate-keys writes
 			// payload/unsubscribe key generations back into signet.
 			Env:          signetEnvVars(trustDomain, true),
@@ -692,6 +731,7 @@ func deployAuthStarServices(ctx context.Context, h addon.ClusterHandle, trustDom
 		},
 		{
 			Name: "portcullis", Image: "docker.io/bytepunx/authstar-portcullis:latest", Port: 3710, ServiceAccount: "portcullis",
+			PodAnnotations: bundleSeed,
 			Env: []corev1.EnvVar{
 				{Name: "SIGNET_NAMESPACE", Value: authStarNamespace},
 				{Name: "SIGNET_SERVICE", Value: "portcullis"},
@@ -748,7 +788,10 @@ func deployAuthStarServices(ctx context.Context, h addon.ClusterHandle, trustDom
 			},
 		},
 	}
+}
 
+func deployAuthStarServices(ctx context.Context, h addon.ClusterHandle, trustDomain, amqpURL, seedID string) error {
+	specs := authStarServiceSpecs(trustDomain, amqpURL, seedID)
 	for _, spec := range specs {
 		dm, err := deploymentManifest(spec)
 		if err != nil {

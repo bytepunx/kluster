@@ -352,8 +352,8 @@ const (
 	Unknown Completeness = "unknown"
 )
 
-// ClusterStatus describes one cluster and how far its Up got.
-type ClusterStatus struct {
+// Status describes one cluster and how far its Up got.
+type Status struct {
 	provider.ClusterInfo
 	Completeness Completeness
 	// MissingAddons names the addons not installed and Ready, in install order.
@@ -364,12 +364,12 @@ type ClusterStatus struct {
 
 // Status describes every cluster of the provider. One that cannot be read is
 // Unknown.
-func (c *Cluster) Status(ctx context.Context) ([]ClusterStatus, error) {
+func (c *Cluster) Status(ctx context.Context) ([]Status, error) {
 	clusters, err := c.provider.List(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]ClusterStatus, len(clusters))
+	result := make([]Status, len(clusters))
 	var wg sync.WaitGroup
 	for i, info := range clusters {
 		wg.Go(func() {
@@ -382,8 +382,8 @@ func (c *Cluster) Status(ctx context.Context) ([]ClusterStatus, error) {
 	return result, nil
 }
 
-func (c *Cluster) status(ctx context.Context, info provider.ClusterInfo) ClusterStatus {
-	st := ClusterStatus{ClusterInfo: info, Completeness: Unknown}
+func (c *Cluster) status(ctx context.Context, info provider.ClusterInfo) Status {
+	st := Status{ClusterInfo: info, Completeness: Unknown}
 	if !info.Running {
 		return st
 	}

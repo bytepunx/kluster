@@ -46,7 +46,7 @@ func runStatus(cmd *cobra.Command, _ []string) error {
 }
 
 // missingText lists what an incomplete cluster lacks, or "-".
-func missingText(cl cluster.ClusterStatus) string {
+func missingText(cl cluster.Status) string {
 	var parts []string
 	if len(cl.MissingAddons) > 0 {
 		parts = append(parts, "addons: "+strings.Join(cl.MissingAddons, ", "))

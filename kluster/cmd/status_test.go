@@ -8,14 +8,14 @@ import (
 
 func TestMissingText(t *testing.T) {
 	for _, tc := range []struct {
-		status cluster.ClusterStatus
+		status cluster.Status
 		want   string
 	}{
-		{cluster.ClusterStatus{Completeness: cluster.Complete}, "-"},
-		{cluster.ClusterStatus{Completeness: cluster.Unknown}, "-"},
-		{cluster.ClusterStatus{MissingAddons: []string{"postgres", "clickhouse"}, UnconfiguredProfiles: []string{"authstar"}},
+		{cluster.Status{Completeness: cluster.Complete}, "-"},
+		{cluster.Status{Completeness: cluster.Unknown}, "-"},
+		{cluster.Status{MissingAddons: []string{"postgres", "clickhouse"}, UnconfiguredProfiles: []string{"authstar"}},
 			"addons: postgres, clickhouse; configure: authstar"},
-		{cluster.ClusterStatus{UnconfiguredProfiles: []string{"spire"}}, "configure: spire"},
+		{cluster.Status{UnconfiguredProfiles: []string{"spire"}}, "configure: spire"},
 	} {
 		if got := missingText(tc.status); got != tc.want {
 			t.Errorf("missingText(%+v) = %q, want %q", tc.status, got, tc.want)

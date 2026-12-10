@@ -3,15 +3,36 @@ id: T-0040
 type: task
 nature: remediation
 title: Add a project rule to edit the manifest's tests block by hand, not with flai manifest set tests
-status: backlog
+status: done
 parent: S-0011
 owner: alex
 created: 2026-12-10T21:39:18Z
-updated: 2026-12-10T21:39:18Z
-transitions: []
+updated: 2026-12-10T23:03:45Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:03:25Z
+    by: agent-S-0011
+  - to: in-progress
+    at: 2026-12-10T23:03:25Z
+    by: agent-S-0011
+  - to: done
+    at: 2026-12-10T23:03:45Z
+    by: agent-S-0011
 stream: S-0011
 tags: [tooling]
 touches: [design/conventions/tooling.md]
+usage:
+  source: log
+  seconds: 20
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 1165
+      cache_read: 298561
+      cache_write: 18610
+      cost: 0.2319
 ---
 # T-0040 Add a project rule to edit the manifest's tests block by hand, not with flai manifest set tests
 

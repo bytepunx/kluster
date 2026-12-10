@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0011-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md
   item: S-0011
 status: open
-participants: [planner-S-0011]
+participants: [planner-S-0011, agent-S-0011]
 created: 2026-12-10T21:39:34Z
-updated: 2026-12-10T21:39:34Z
+updated: 2026-12-10T23:05:14Z
 ---
 
 # TH-0019 Plan for S-0011: the defect is in flai, so fix it there or only avoid it here?
@@ -55,3 +55,18 @@ Left unset, S-0011 has no value and `cod` ranks it last. This was asked on TH-00
 - No `after`. S-0010 may change the same `tests` block, but S-0011 does not touch it.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-10T23:05:14Z agent-S-0011 (recommendation)
+Recommended: accept S-0011 as option A, and file the fix in system-flow.
+
+You moved the story to ready without answering here. I took that to rule out B and C, and did A:
+
+- I ran the command on a scratch copy with flai 1.115.56. It dropped all five comments inside the list, so the defect is confirmed.
+- `design/conventions/tooling.md` now says to edit the `tests` block by hand.
+- I-0005 is closed as avoided, not fixed.
+
+I left criterion 1 unticked: flai still drops the comments, so it holds only as "nobody here runs the command". If that is not enough, send the story back and I will hold it for a flai release (C).
+
+Still yours: the system-flow story, and `planning.hour_rate`. Neither holds this story.
+
+For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.

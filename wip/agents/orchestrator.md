@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 20.5577
-accrued_seconds: 1110
-tasks_completed: 92
-last_run: 2026-12-10T22:11:32Z
+accrued_cost: 21.2435
+accrued_seconds: 1152
+tasks_completed: 96
+last_run: 2026-12-10T23:06:14Z
 ---
 
 # Orchestrator activity
@@ -655,6 +655,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 15
 - Cost: 0.1980 USD, estimated
+
+### 2026-12-10T23:03:41Z
+
+- Summary: No action on S-0009 release-due or S-0010 planned: system-flow.yaml has no orchestration block, so every permission is off. Nothing evaluated or published (publish off); TH-0020 left to the operator (plan_backlog_stories and answer_threads off)
+- Items: S-0009, S-0010
+- Seconds: 6
+- Cost: 0.2085 USD, estimated
+
+### 2026-12-10T23:03:58Z
+
+- Summary: I took no action: `system-flow.yaml` has no `orchestration` block, so all my permissions are off.
+- Items: none
+- Seconds: 17
+- Cost: 0.1603 USD, estimated
+
+### 2026-12-10T23:06:00Z
+
+- Summary: Left TH-0019 (S-0011) for the operator: system-flow.yaml sets no orchestration.permissions, so answer_threads is off, and agent-S-0011's operator-only recommendation is already pending there. No policy figure applies.
+- Items: S-0011
+- Seconds: 5
+- Cost: 0.1975 USD, estimated
+
+### 2026-12-10T23:06:14Z
+
+- Summary: TH-0019 still needs your answer. I left it alone because `system-flow.yaml` sets no `orchestration.permissions`, so I may not reply to threads.
+- Items: none
+- Seconds: 14
+- Cost: 0.1195 USD, estimated
 
 ## Refusals
 

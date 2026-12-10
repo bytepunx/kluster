@@ -3,31 +3,63 @@ id: S-0010
 type: story
 nature: improvement
 title: flai test on a Go path starts the cluster tier's real k3d cluster
-status: backlog
+status: done
 owner: alex
 created: 2026-12-10T21:38:08Z
-updated: 2026-12-10T21:48:18Z
-transitions: []
+updated: 2026-12-10T23:06:47Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:03:11Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T23:03:15Z
+    by: agent-S-0010
+  - to: review
+    at: 2026-12-10T23:06:06Z
+    by: agent-S-0010
+  - to: done
+    at: 2026-12-10T23:06:47Z
+    by: alex
 tags: []
 topics: [testing, tooling]
 touches: [system-flow.yaml, docs/contributors/index.md, design/issues/I-0004-flai-test-on-a-go-path-starts-the-cluster-tier-s-real-k3d-cluster.md, design/issues/summary.md]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 175
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      work: 17
+  models:
+    - model: claude-opus-5-5
+      input: 38
+      output: 4713
+      cache_read: 1782219
+      cache_write: 106010
+      cost: 1.2989
   strategic:
-    - kind: orchestrator
-      seconds: 4
+    - kind: planner
+      seconds: 4295
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 2
-          output: 16
-          cache_read: 34211
-          cache_write: 19941
-          cost: 0.0575
+          input: 52
+          output: 6010
+          cache_read: 3593897
+          cache_write: 70326
+          cost: 1.4018
+    - kind: orchestrator
+      seconds: 7
+      estimated: true
+      models:
+        - model: claude-opus-5-5
+          input: 5
+          output: 34
+          cache_read: 99496
+          cache_write: 48022
+          cost: 0.1618
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -35,10 +67,10 @@ cost_of_delay:
     at: 2026-12-10T21:38:08Z
 forecast:
   duration: 10m
-  delivery: 2026-12-10T21:53:00Z
-  basis: "flai forecast gives 5m; raised to 10m, since S-0006, the same kind of manifest change, took its agent 11m with its close-out."
-  by: planner-S-0010
-  at: 2026-12-10T21:39:30Z
+  delivery: 2026-12-10T23:19:00Z
+  basis: "Its own forecast of 10m; 1st in the pull order with an in-progress limit of 2, with nothing ahead of it."
+  by: flai
+  at: 2026-12-10T23:03:02Z
 finalized:
   by: alex
   at: 2026-12-10T21:48:18Z
@@ -50,8 +82,8 @@ finalized:
 This story remediates [I-0004](../../../design/issues/I-0004-flai-test-on-a-go-path-starts-the-cluster-tier-s-real-k3d-cluster.md), "flai test on a Go path starts the cluster tier's real k3d cluster". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
+- [x] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
 
 ## Tasks
 - T-0039 Mark the cluster tier all_only, so flai test on a Go path leaves it out

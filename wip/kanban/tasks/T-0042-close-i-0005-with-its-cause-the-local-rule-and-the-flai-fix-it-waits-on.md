@@ -3,16 +3,37 @@ id: T-0042
 type: task
 nature: remediation
 title: Close I-0005 with its cause, the local rule, and the flai fix it waits on
-status: backlog
+status: done
 parent: S-0011
 owner: alex
 created: 2026-12-10T21:39:24Z
-updated: 2026-12-10T21:39:24Z
-transitions: []
+updated: 2026-12-10T23:05:12Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:03:49Z
+    by: agent-S-0011
+  - to: in-progress
+    at: 2026-12-10T23:03:49Z
+    by: agent-S-0011
+  - to: done
+    at: 2026-12-10T23:05:12Z
+    by: agent-S-0011
 stream: S-0011
 tags: [tooling]
 touches: [design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md, design/issues/summary.md]
 after: [T-0040]
+usage:
+  source: log
+  seconds: 83
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 2
+      output: 424
+      cache_read: 108686
+      cache_write: 6775
+      cost: 0.0844
 ---
 # T-0042 Close I-0005 with its cause, the local rule, and the flai fix it waits on
 

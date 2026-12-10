@@ -3,16 +3,29 @@ id: T-0041
 type: task
 nature: remediation
 title: Close I-0004 naming the all_only cluster tier that fixed it
-status: backlog
+status: done
 parent: S-0010
 owner: alex
 created: 2026-12-10T21:39:19Z
-updated: 2026-12-10T21:39:19Z
-transitions: []
+updated: 2026-12-10T23:05:11Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:05:11Z
+    by: agent-S-0010
+  - to: in-progress
+    at: 2026-12-10T23:05:11Z
+    by: agent-S-0010
+  - to: done
+    at: 2026-12-10T23:05:11Z
+    by: agent-S-0010
 stream: S-0010
 tags: [issues]
 touches: [design/issues/I-0004-flai-test-on-a-go-path-starts-the-cluster-tier-s-real-k3d-cluster.md, design/issues/summary.md]
 after: [T-0039]
+usage:
+  source: log
+  seconds: 0
+  models: []
 ---
 # T-0041 Close I-0004 naming the all_only cluster tier that fixed it
 

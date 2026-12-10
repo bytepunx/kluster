@@ -3,15 +3,36 @@ id: T-0039
 type: task
 nature: improvement
 title: Mark the cluster tier all_only, so flai test on a Go path leaves it out
-status: backlog
+status: done
 parent: S-0010
 owner: alex
 created: 2026-12-10T21:39:15Z
-updated: 2026-12-10T21:39:15Z
-transitions: []
+updated: 2026-12-10T23:04:58Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:03:23Z
+    by: agent-S-0010
+  - to: in-progress
+    at: 2026-12-10T23:03:23Z
+    by: agent-S-0010
+  - to: done
+    at: 2026-12-10T23:04:58Z
+    by: agent-S-0010
 stream: S-0010
 tags: [tooling, testing]
 touches: [system-flow.yaml, docs/contributors/index.md]
+usage:
+  source: log
+  seconds: 95
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 7
+      output: 834
+      cache_read: 315322
+      cache_write: 18756
+      cost: 0.2298
 ---
 # T-0039 Mark the cluster tier all_only, so flai test on a Go path leaves it out
 

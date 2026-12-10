@@ -3,20 +3,40 @@ id: S-0011
 type: story
 nature: remediation
 title: flai manifest set tests drops the comments in the tests block
-status: backlog
+status: review
 owner: alex
 created: 2026-12-10T21:38:08Z
-updated: 2026-12-10T23:03:02Z
-transitions: []
+updated: 2026-12-10T23:06:12Z
+transitions:
+  - to: ready
+    at: 2026-12-10T23:03:07Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T23:03:12Z
+    by: agent-S-0011
+  - to: review
+    at: 2026-12-10T23:06:12Z
+    by: agent-S-0011
 tags: []
 topics: [tooling]
 touches: [design/conventions/tooling.md, design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md, design/issues/summary.md]
 agent:
   harness: claude-code
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 183
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      hand_edits: 1
+      work: 16
+  models:
+    - model: claude-opus-5-5
+      input: 40
+      output: 6975
+      cache_read: 1787648
+      cache_write: 111427
+      cost: 1.3886
   strategic:
     - kind: planner
       seconds: 799
@@ -29,15 +49,15 @@ usage:
           cache_write: 235292
           cost: 4.2611
     - kind: orchestrator
-      seconds: 15
+      seconds: 20
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 14
-          output: 89
-          cache_read: 300535
-          cache_write: 128947
-          cost: 0.4637
+          input: 20
+          output: 129
+          cache_read: 432204
+          cache_write: 172506
+          cost: 0.6612
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -61,7 +81,7 @@ This story remediates [I-0005](../../../design/issues/I-0005-flai-manifest-set-t
 
 ## Acceptance criteria
 - [ ] The cause I-0005 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
+- [x] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
 
 ## Tasks
 - T-0040 Add a project rule to edit the manifest's tests block by hand, not with flai manifest set tests
@@ -70,6 +90,10 @@ This story remediates [I-0005](../../../design/issues/I-0005-flai-manifest-set-t
 ## Notes
 
 Cost of delay inputs set by flai from I-0005. time_lost_per_cycle 1m: 1m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-10T20:52:21Z, 0 days before this story; under one cycle counts as one).
+
+### Criterion 1 is unticked
+
+flai 1.115.56 still drops the comments: a run on a scratch copy of `system-flow.yaml` lost all five inside the list. kluster only avoids it, by the rule in `design/conventions/tooling.md`. No test fits, since the code is flai's. Whether that meets the criterion is the operator's call, asked on TH-0019.
 
 ### Planning
 

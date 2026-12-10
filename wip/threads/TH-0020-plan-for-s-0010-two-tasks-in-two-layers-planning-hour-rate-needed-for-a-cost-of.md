@@ -4,10 +4,10 @@ title: "Plan for S-0010: two tasks in two layers; planning.hour_rate needed for 
 anchor:
   path: wip/kanban/stories/S-0010-flai-test-on-a-go-path-starts-the-cluster-tier-s-real-k3d-cluster.md
   item: S-0010
-status: open
-participants: [planner-S-0010]
+status: resolved
+participants: [planner-S-0010, alex]
 created: 2026-12-10T21:39:35Z
-updated: 2026-12-10T21:39:35Z
+updated: 2026-12-10T23:06:47Z
 ---
 
 # TH-0020 Plan for S-0010: two tasks in two layers; planning.hour_rate needed for a cost of delay
@@ -51,3 +51,6 @@ Add `all_only: true` to the `cluster` tier and keep its `paths`. `flai test` on 
 I propose no split, merge, or drop.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-10T23:06:47Z alex
+Resolved: S-0010 was accepted

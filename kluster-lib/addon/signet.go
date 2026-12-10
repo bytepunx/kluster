@@ -100,6 +100,9 @@ func (*SignetAddon) Install(ctx context.Context, h ClusterHandle) error {
 		return fmt.Errorf("signet: master key secret: %w", err)
 	}
 
+	// A resumed install makes a new key under an audit log an earlier run may
+	// have started. signetd takes that: it chains from the last entry's stored
+	// HMAC and never verifies older entries.
 	auditChainKey, err := randomHexKey(32)
 	if err != nil {
 		return fmt.Errorf("signet: generate audit chain key: %w", err)

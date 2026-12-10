@@ -8,6 +8,7 @@ import (
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
@@ -30,6 +31,11 @@ func ProbeSVID(ctx context.Context, h ClusterHandle, trustDomain string) error {
 	agentImage, err := spireAgentImage(ctx, h)
 	if err != nil {
 		return err
+	}
+
+	// A run killed during the probe leaves its pod behind.
+	if err := removeProbePod(ctx, h); err != nil {
+		return fmt.Errorf("remove an earlier run's probe pod: %w", err)
 	}
 
 	defer func() {
@@ -100,6 +106,26 @@ func ProbeSVID(ctx context.Context, h ClusterHandle, trustDomain string) error {
 	}
 
 	return verifySpiffeIDOutput(output, trustDomain)
+}
+
+// removeProbePod deletes the probe pod, if there is one, and waits until it is
+// gone, so that its name is free.
+func removeProbePod(ctx context.Context, h ClusterHandle) error {
+	pods := h.K8sClient.CoreV1().Pods(svProbeNamespace)
+	grace := int64(1)
+	err := pods.Delete(ctx, svProbeName, metav1.DeleteOptions{GracePeriodSeconds: &grace})
+	if apierrors.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return wait.PollUntilContextTimeout(ctx, time.Second, 2*time.Minute, true,
+		func(ctx context.Context) (bool, error) {
+			_, err := pods.Get(ctx, svProbeName, metav1.GetOptions{})
+			return apierrors.IsNotFound(err), nil
+		},
+	)
 }
 
 // spireAgentImage returns the container image used by the running SPIRE agent

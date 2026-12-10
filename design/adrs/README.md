@@ -19,3 +19,4 @@ The table below is generated from the ADR files by `flai adr index`, and written
 | [0009](0009-rabbitmq-is-a-shared-broker-independent-of-signet.md) | RabbitMQ is a shared broker independent of Signet | accepted, refines 0004 |
 | [0010](0010-flai-release-owns-kluster-s-version-line-continuing-release-please-s-v1-tags-as.md) | flai release owns kluster's version line, continuing release-please's v1 tags as kluster/vX.Y.Z | accepted, superseded by 0011 |
 | [0011](0011-flai-s-version-line-continues-from-v1-4-0-release-please-s-last-release.md) | flai's version line continues from v1.4.0, release-please's last release | accepted, supersedes 0010 |
+| [0012](0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md) | kluster keeps a cluster's progress in the cluster, in a ConfigMap in kube-system | accepted |

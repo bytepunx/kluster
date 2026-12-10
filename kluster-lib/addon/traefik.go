@@ -62,9 +62,12 @@ const patchTypeApply = types.ApplyPatchType
 
 func (*TraefikTLSAddon) Install(ctx context.Context, h ClusterHandle) error {
 	// 0. On k3d/k3s, Traefik is pre-bundled; on kind it is not. Install via
-	//    Helm if the TLSStore CRD is absent, then refresh the REST mapper cache.
-	tlsStoreGVK := schema.GroupVersionKind{Group: "traefik.io", Version: "v1alpha1", Kind: "TLSStore"}
-	if _, err := h.RESTMapper.RESTMapping(tlsStoreGVK.GroupKind(), tlsStoreGVK.Version); err != nil {
+	//    Helm if it is absent, then refresh the REST mapper cache.
+	present, err := traefikPresent(ctx, h)
+	if err != nil {
+		return fmt.Errorf("traefik-tls: %w", err)
+	}
+	if !present {
 		if err := installTraefikHelm(ctx, h); err != nil {
 			return err
 		}
@@ -173,6 +176,22 @@ func (*TraefikTLSAddon) Uninstall(ctx context.Context, h ClusterHandle) error {
 		ctx, traefikCertName, metav1.DeleteOptions{},
 	)
 	return nil
+}
+
+// traefikPresent reports whether Traefik is installed: its TLSStore CRD is
+// there, and k3s or a finished Helm install brought it. The CRD alone does not
+// tell, since a chart's CRDs are applied first and an interrupted install
+// leaves them.
+func traefikPresent(ctx context.Context, h ClusterHandle) (bool, error) {
+	tlsStore := schema.GroupVersionKind{Group: "traefik.io", Version: "v1alpha1", Kind: "TLSStore"}
+	if _, err := h.RESTMapper.RESTMapping(tlsStore.GroupKind(), tlsStore.Version); err != nil {
+		return false, nil
+	}
+	k3s, err := installedByK3s(ctx, h, traefikNamespace, traefikHelmRelease)
+	if k3s || err != nil {
+		return k3s, err
+	}
+	return releaseDeployed(ctx, h, traefikNamespace, traefikHelmRelease)
 }
 
 // installTraefikHelm installs Traefik via its official Helm chart.

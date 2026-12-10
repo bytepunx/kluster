@@ -41,9 +41,9 @@ The `kluster` module's `go.mod` replaces `github.com/bytepunx/kluster-lib` with 
 |------|-------|------|
 | `markdown`, `lint`, `test` | `static`, `static`, `behavior` | In every close-out, for the paths they select |
 | `integration`, `smoke` | `integration`, `smoke` | In every close-out |
-| `cluster` | `cluster` | When a story that changes Go code enters review; its acceptance needs it passed. Not in the close-out, so a story's agent needs no Docker |
+| `cluster` | `cluster` | When a story that changes Go code enters review; its acceptance needs it passed. Not in the close-out or in `flai test` on paths, so a story's agent needs no Docker |
 
-`design/workflows/board.md` sets this: the move to review verifies the first four suites, the `review` state runs `cluster`, and the acceptance verifies every suite.
+`design/workflows/board.md` sets this: the move to review verifies the first four suites, the `review` state runs `cluster`, and the acceptance verifies every suite. The manifest marks `cluster` `all_only`, so `flai test` on a Go path never starts it; run it by name with `flai test cluster` or `make cluster`.
 
 ## Where a change goes
 

@@ -56,11 +56,12 @@ tests: # the test tiers, cheapest first, that flai test runs for the paths each 
     format: plain
     suite: smoke
     all_only: true
-  - name: cluster # a real k3d cluster with the spire profile; needs Docker, takes minutes; run when a story enters review (design/workflows/board.md)
+  - name: cluster # a real k3d cluster with the spire profile; needs Docker, takes minutes; all_only leaves it out of flai test on paths, and flai test cluster runs it by name; its paths still select it when a story enters review (design/workflows/board.md)
     command: [scripts/cluster.sh]
     paths: ["kluster-lib/**", "kluster/**", "go.work", "go.work.sum", "scripts/cluster.sh"]
     format: plain
     suite: cluster
+    all_only: true
 agent: # the agent every new story gets a copy of; flai agent set writes it
   harness: claude-code
   # model: claude-opus-5-5 # unset, the harness's own default model

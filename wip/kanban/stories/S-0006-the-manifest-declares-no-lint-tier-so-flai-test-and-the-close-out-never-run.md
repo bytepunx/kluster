@@ -6,7 +6,7 @@ title: The manifest declares no lint tier, so flai test and the close-out never 
 status: backlog
 owner: alex
 created: 2026-12-09T17:16:09Z
-updated: 2026-12-10T20:35:37Z
+updated: 2026-12-10T20:46:18Z
 transitions: []
 tags: []
 topics: [testing, tooling]
@@ -38,7 +38,6 @@ usage:
           cache_read: 554207
           cache_write: 77467
           cost: 0.6118
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -50,6 +49,9 @@ forecast:
   basis: "Its own forecast of 1h; 2nd in the pull order with an in-progress limit of 2, behind S-0005."
   by: flai
   at: 2026-12-10T20:35:37Z
+finalized:
+  by: alex
+  at: 2026-12-10T20:46:18Z
 ---
 # S-0006 The manifest declares no lint tier, so flai test and the close-out never run make lint
 

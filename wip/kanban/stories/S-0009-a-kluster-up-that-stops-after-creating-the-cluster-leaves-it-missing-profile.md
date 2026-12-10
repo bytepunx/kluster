@@ -6,7 +6,7 @@ title: A kluster up that stops after creating the cluster leaves it missing prof
 status: backlog
 owner: alex
 created: 2026-12-10T06:31:10Z
-updated: 2026-12-10T20:35:37Z
+updated: 2026-12-10T20:35:50Z
 transitions: []
 tags: [kluster-lib]
 touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh]
@@ -27,13 +27,15 @@ usage:
           cache_read: 189293
           cache_write: 90174
           cost: 0.2708
-draft: true
 forecast:
   duration: 2h
   delivery: 2026-12-11T00:38:00Z
   basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 2, behind S-0005 and S-0006."
   by: flai
   at: 2026-12-10T20:35:37Z
+finalized:
+  by: alex
+  at: 2026-12-10T20:35:50Z
 ---
 # S-0009 A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish
 

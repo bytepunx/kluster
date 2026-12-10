@@ -35,6 +35,11 @@ tests: # the test tiers, cheapest first, that flai test runs for the paths each 
     paths: ["**/*.md", "!**/node_modules/**", "!**/testdata/**", "!bin/**", "!.flai-cache/**"]
     format: plain
     suite: static
+  - name: lint # golangci-lint over both Go modules, as make lint and CI run it
+    command: [scripts/lint.sh]
+    paths: ["**/*.go", "**/go.mod", "**/go.sum", "go.work", "go.work.sum", ".golangci.yml", "scripts/lint.sh", "!**/testdata/**", "!.flai-cache/**"]
+    format: plain
+    suite: static
   - name: test
     command: [scripts/test.sh]
     paths: ["**"]

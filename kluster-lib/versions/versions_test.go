@@ -3,6 +3,7 @@ package versions
 import (
 	"context"
 	"io"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -97,13 +98,112 @@ func TestMissingNamesCatalogEntriesAbsentFromFile(t *testing.T) {
 	}
 }
 
-func TestEnsureWarnsWhenPinFileLacksCatalogEntry(t *testing.T) {
+func TestEnsureBringsStaleSpirePinsForward(t *testing.T) {
+	for name, tc := range map[string]struct {
+		spire, crds         string // pins in the file; empty is absent
+		wantSpire, wantCRDs string
+		wantStderr          []string
+	}{
+		"pin file from before the hardened charts": {
+			"0.13.0", "", "0.31.1", "0.6.1",
+			[]string{"spire 0.31.1 (was 0.13.0)", "spire-crds 0.6.1 (was unpinned)"},
+		},
+		"old spire with spire-crds present": {
+			"0.13.0", "0.6.1", "0.31.1", "0.6.1",
+			[]string{"spire 0.31.1 (was 0.13.0)"},
+		},
+		"spire just below the oldest supported": {
+			"0.31.0", "0.6.1", "0.31.1", "0.6.1",
+			[]string{"spire 0.31.1 (was 0.31.0)"},
+		},
+		"old spire-crds": {
+			"0.31.1", "0.5.0", "0.31.1", "0.6.1",
+			[]string{"spire-crds 0.6.1 (was 0.5.0)"},
+		},
+		"spire not a version": {
+			"latest", "0.6.1", "0.31.1", "0.6.1",
+			[]string{"spire 0.31.1 (was latest)"},
+		},
+		"newer spire without spire-crds keeps its spire": {
+			"0.40.0", "", "0.40.0", "0.6.1",
+			[]string{"spire-crds 0.6.1 (was unpinned)"},
+		},
+		"oldest supported":     {"0.31.1", "0.6.1", "0.31.1", "0.6.1", nil},
+		"newer than supported": {"0.40.0", "0.10.0", "0.40.0", "0.10.0", nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := oldPinFile()
+			f.Charts["spire"] = tc.spire
+			if tc.crds != "" {
+				f.Charts["spire-crds"] = tc.crds
+			}
+			want := maps.Clone(f.Charts)
+			want["spire"], want["spire-crds"] = tc.wantSpire, tc.wantCRDs
+
+			stderr := ensureWith(t, f)
+
+			saved, err := Load()
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if !maps.Equal(saved.Charts, want) {
+				t.Errorf("saved pins = %v, want %v", saved.Charts, want)
+			}
+			for addon, v := range want {
+				if got := For(addon); got != v {
+					t.Errorf("For(%q) = %q, want %q", addon, got, v)
+				}
+			}
+			if len(tc.wantStderr) == 0 && stderr != "" {
+				t.Errorf("stderr = %q, want nothing", stderr)
+			}
+			if len(tc.wantStderr) > 0 && !strings.Contains(stderr, Path()) {
+				t.Errorf("stderr = %q, want it to name %s", stderr, Path())
+			}
+			for _, w := range tc.wantStderr {
+				if !strings.Contains(stderr, w) {
+					t.Errorf("stderr = %q, want %q", stderr, w)
+				}
+			}
+		})
+	}
+}
+
+func TestEnsureFailsWhenBroughtForwardPinsCannotBeSaved(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores file modes")
+	}
 	t.Setenv("HOME", t.TempDir())
 	if err := Save(oldPinFile()); err != nil {
 		t.Fatalf("save fixture pin file: %v", err)
 	}
+	if err := os.Chmod(Path(), 0o400); err != nil {
+		t.Fatalf("chmod: %v", err)
+	}
+	if _, err := Ensure(context.Background()); err == nil {
+		t.Error("Ensure returned no error on a stale, read-only pin file")
+	}
+}
 
-	stderr := captureStderr(t, func() {
+func TestEnsureWarnsWhenPinFileLacksCatalogEntry(t *testing.T) {
+	f := oldPinFile()
+	delete(f.Charts, "dex")
+
+	stderr := ensureWith(t, f)
+
+	if !strings.Contains(stderr, "pins no version for dex") || !strings.Contains(stderr, "kluster charts update") {
+		t.Errorf("stderr = %q, want a warning naming dex and kluster charts update", stderr)
+	}
+}
+
+// ensureWith runs Ensure against f as the pin file and returns its stderr.
+func ensureWith(t *testing.T, f File) string {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	if err := Save(f); err != nil {
+		t.Fatalf("save fixture pin file: %v", err)
+	}
+	return captureStderr(t, func() {
 		fetched, err := Ensure(context.Background())
 		if err != nil {
 			t.Fatalf("Ensure: %v", err)
@@ -112,10 +212,6 @@ func TestEnsureWarnsWhenPinFileLacksCatalogEntry(t *testing.T) {
 			t.Error("Ensure fetched although a pin file exists")
 		}
 	})
-
-	if !strings.Contains(stderr, "spire-crds") || !strings.Contains(stderr, "kluster charts update") {
-		t.Errorf("stderr = %q, want a warning naming spire-crds and kluster charts update", stderr)
-	}
 }
 
 func captureStderr(t *testing.T, fn func()) string {

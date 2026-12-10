@@ -42,6 +42,14 @@ type Entry struct {
 // https://spiffe.github.io/helm-charts stopped at spire 0.13.0 (SPIRE 1.7.2).
 const spireHardenedRepoURL = "https://spiffe.github.io/helm-charts-hardened"
 
+// The oldest hardened charts the spire addon's values and readiness check
+// support. An older spire pin is from the retired repository, whose agent
+// serves its health endpoint on another port, so it never becomes ready.
+const (
+	oldestSpire     = "0.31.1"
+	oldestSpireCRDs = "0.6.1"
+)
+
 // Catalog lists every chart/release kluster manages, in display order.
 // Each unique RepoURL is fetched only once during a Fetch call.
 var Catalog = []Entry{
@@ -159,11 +167,19 @@ func Fetch(ctx context.Context) (File, error) {
 }
 
 // Ensure loads the versions file if it exists; otherwise fetches from the upstream
-// repos and saves it. It also populates the package-level state used by For().
+// repos and saves it. SPIRE pins older than this kluster supports are brought
+// forward in the file; every other pin stays. It also populates the package-level state used by For().
 // Returns true if a network fetch was performed.
 func Ensure(ctx context.Context) (bool, error) {
 	f, err := Load()
 	if err == nil {
+		if changes := bringForward(&f); len(changes) > 0 {
+			if err := Save(f); err != nil {
+				return false, fmt.Errorf("save chart versions: %w", err)
+			}
+			fmt.Fprintf(os.Stderr, "warning: %s pinned SPIRE charts this kluster does not support — now pins %s\n",
+				Path(), strings.Join(changes, ", "))
+		}
 		if missing := Missing(f); len(missing) > 0 {
 			fmt.Fprintf(os.Stderr, "warning: %s pins no version for %s — run \"kluster charts update\" to fetch them\n",
 				Path(), strings.Join(missing, ", "))
@@ -183,6 +199,28 @@ func Ensure(ctx context.Context) (bool, error) {
 	}
 	current = f
 	return true, nil
+}
+
+// bringForward raises f's SPIRE pins to the oldest supported versions where
+// they are older, absent, or not a version, and describes each change it made.
+func bringForward(f *File) []string {
+	var changes []string
+	for _, pin := range []struct{ addon, oldest string }{
+		{"spire-crds", oldestSpireCRDs},
+		{"spire", oldestSpire},
+	} {
+		was := f.Charts[pin.addon]
+		v, err := semver.NewVersion(was)
+		if err == nil && !v.LessThan(semver.MustParse(pin.oldest)) {
+			continue
+		}
+		f.Charts[pin.addon] = pin.oldest
+		if was == "" {
+			was = "unpinned"
+		}
+		changes = append(changes, fmt.Sprintf("%s %s (was %s)", pin.addon, pin.oldest, was))
+	}
+	return changes
 }
 
 // Missing returns the Catalog addons f pins no version for, in Catalog order.

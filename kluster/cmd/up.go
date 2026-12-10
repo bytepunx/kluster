@@ -16,7 +16,7 @@ import (
 
 var upCmd = &cobra.Command{
 	Use:   "up",
-	Short: "Create and configure a new cluster",
+	Short: "Create and configure a new cluster, or finish an incomplete one",
 	RunE:  runUp,
 }
 

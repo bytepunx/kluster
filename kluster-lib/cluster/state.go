@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/bytepunx/kluster-lib/provider"
 	corev1 "k8s.io/api/core/v1"
@@ -76,6 +78,51 @@ func newState(cfg provider.ClusterConfig, addons, profiles []string) *State {
 		s.Profiles = append(s.Profiles, ProfileState{Name: name})
 	}
 	return s
+}
+
+// carry copies into s the progress recorded for the addons and profiles it names.
+func (s *State) carry(recorded *State) {
+	for i := range s.Addons {
+		for _, r := range recorded.Addons {
+			if r.Name == s.Addons[i].Name {
+				s.Addons[i] = r
+			}
+		}
+	}
+	for i := range s.Profiles {
+		for _, r := range recorded.Profiles {
+			if r.Name == s.Profiles[i].Name {
+				s.Profiles[i] = r
+			}
+		}
+	}
+}
+
+// equal reports whether c and other install the same things.
+func (c StateConfig) equal(other StateConfig) bool {
+	return slices.Equal(c.Profiles, other.Profiles) &&
+		slices.Equal(c.Addons, other.Addons) &&
+		c.TrustDomain == other.TrustDomain &&
+		c.PostgresResourcesPreset == other.PostgresResourcesPreset
+}
+
+// upCommand returns the kluster up command line that asks for c.
+func (c StateConfig) upCommand(name string) string {
+	var b strings.Builder
+	b.WriteString("kluster up --name " + name)
+	for _, p := range c.Profiles {
+		b.WriteString(" --profile " + p)
+	}
+	for _, a := range c.Addons {
+		b.WriteString(" --addon " + a)
+	}
+	if c.TrustDomain != provider.DefaultTrustDomain {
+		b.WriteString(" --trust-domain " + c.TrustDomain)
+	}
+	if c.PostgresResourcesPreset != "" {
+		b.WriteString(" --postgres-preset " + c.PostgresResourcesPreset)
+	}
+	return b.String()
 }
 
 // Complete reports whether every addon is installed and Ready and every

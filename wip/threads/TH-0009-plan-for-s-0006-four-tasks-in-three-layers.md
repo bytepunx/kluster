@@ -4,10 +4,10 @@ title: "Plan for S-0006: four tasks in three layers"
 anchor:
   path: wip/kanban/stories/S-0006-the-manifest-declares-no-lint-tier-so-flai-test-and-the-close-out-never-run.md
   item: S-0006
-status: open
-participants: [planner-S-0006]
+status: resolved
+participants: [planner-S-0006, alex]
 created: 2026-12-09T17:18:16Z
-updated: 2026-12-09T17:18:16Z
+updated: 2026-12-10T21:38:08Z
 ---
 
 # TH-0009 Plan for S-0006: four tasks in three layers
@@ -35,3 +35,6 @@ Assumptions:
 - The tier goes after `markdown` and before `test`, as golangci-lint is cheaper than the full `go test`.
 - `lint.sh` falls back to `$(go env GOPATH)/bin/golangci-lint`, because the binary is in `~/go/bin`, which an agent's `PATH` may lack. If it is missing, the script fails and does not skip.
 - Version drift (CI v2.12.2, local v2.5.0 through `make tools` `@latest`) is recorded in `design/tech`, not fixed here. Pinning `make tools` to CI's version would be a separate story; say if you want it added here.
+
+### 2026-12-10T21:38:08Z alex
+Resolved: S-0006 was accepted

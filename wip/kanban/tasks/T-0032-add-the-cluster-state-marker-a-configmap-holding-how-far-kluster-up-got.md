@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 734
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 15
-      output: 41
-      cache_read: 1044491
-      cache_write: 28327
-      cost: 0.425
+      input: 13
+      output: 8496
+      cache_read: 1105314
+      cache_write: 46284
+      cost: 0.726
 ---
 # T-0032 Add the cluster state marker, a ConfigMap holding how far kluster up got
 

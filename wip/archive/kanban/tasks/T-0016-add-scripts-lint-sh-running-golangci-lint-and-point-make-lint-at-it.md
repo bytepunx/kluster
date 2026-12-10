@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 30
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
       input: 4
-      output: 10
-      cache_read: 233914
-      cache_write: 8551
-      cost: 0.0961
+      output: 729
+      cache_read: 233771
+      cache_write: 8694
+      cost: 0.1309
 ---
 # T-0016 Add scripts/lint.sh running golangci-lint and point make lint at it
 

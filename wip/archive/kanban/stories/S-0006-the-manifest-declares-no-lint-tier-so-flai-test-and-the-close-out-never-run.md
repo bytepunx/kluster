@@ -3,10 +3,10 @@ id: S-0006
 type: story
 nature: improvement
 title: The manifest declares no lint tier, so flai test and the close-out never run make lint
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-09T17:16:09Z
-updated: 2026-12-10T20:48:16Z
+updated: 2026-12-10T21:38:08Z
 transitions:
   - to: ready
     at: 2026-12-10T20:46:24Z
@@ -14,27 +14,32 @@ transitions:
   - to: in-progress
     at: 2026-12-10T20:48:16Z
     by: agent-S-0006
+  - to: review
+    at: 2026-12-10T20:58:58Z
+    by: agent-S-0006
+  - to: done
+    at: 2026-12-10T21:38:08Z
+    by: alex
 tags: []
 topics: [testing, tooling]
-touches: [scripts/lint.sh, Makefile, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/tech/golangci-lint.md, design/tech/README.md, design/issues/I-0003-the-manifest-declares-no-lint-tier-so-flai-test-and-the-close-out-never-run.md]
+touches: [scripts/lint.sh, Makefile, scripts/README.md, system-flow.yaml, docs/contributors/index.md, design/tech/golangci-lint.md, design/tech/README.md, design/issues/I-0003-the-manifest-declares-no-lint-tier-so-flai-test-and-the-close-out-never-run.md, design/issues/summary.md, design/issues/I-0004-flai-test-on-a-go-path-starts-the-cluster-tier-s-real-k3d-cluster.md, design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md]
 agent:
   harness: claude-code
 usage:
   source: log
-  seconds: 43
-  estimated: true
-  priced_by: estimate
+  seconds: 647
+  priced_by: harness
   turns:
     - day: 2026-12-10
-      test_runs: 4
-      work: 3
+      test_runs: 6
+      work: 23
   models:
     - model: claude-opus-5-5
-      input: 16
-      output: 89
-      cache_read: 501868
-      cache_write: 106279
-      cost: 0.241
+      input: 66
+      output: 12037
+      cache_read: 3859129
+      cache_write: 143520
+      cost: 2.161
   strategic:
     - kind: planner
       seconds: 492
@@ -47,15 +52,15 @@ usage:
           cache_write: 119220
           cost: 2.7239
     - kind: orchestrator
-      seconds: 15
+      seconds: 22
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 18
-          output: 179
-          cache_read: 554207
-          cache_write: 77467
-          cost: 0.6118
+          input: 24
+          output: 219
+          cache_read: 692317
+          cache_write: 141433
+          cost: 0.8201
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -78,8 +83,8 @@ finalized:
 This story remediates [I-0003](../../../design/issues/I-0003-the-manifest-declares-no-lint-tier-so-flai-test-and-the-close-out-never-run.md), "The manifest declares no lint tier, so flai test and the close-out never run make lint". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
+- [x] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
 
 ## Tasks
 - T-0016 Add scripts/lint.sh running golangci-lint and point make lint at it

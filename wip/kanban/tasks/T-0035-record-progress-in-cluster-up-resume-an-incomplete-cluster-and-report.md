@@ -3,11 +3,11 @@ id: T-0035
 type: task
 nature: feature
 title: Record progress in cluster.Up, resume an incomplete cluster, and report completeness in Status
-status: in-progress
+status: done
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:22Z
-updated: 2026-12-10T20:50:56Z
+updated: 2026-12-10T20:52:03Z
 transitions:
   - to: ready
     at: 2026-12-10T20:50:56Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-10T20:50:56Z
     by: agent-S-0009
+  - to: done
+    at: 2026-12-10T20:52:03Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster-lib]
-touches: [kluster-lib/cluster/cluster.go, kluster-lib/cluster/cluster_test.go]
+touches: [kluster-lib/cluster/cluster.go, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/lock.go, kluster-lib/cluster/state.go]
 after: [T-0032, T-0033]
+usage:
+  source: log
+  seconds: 67
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 3
+      output: 1773
+      cache_read: 230667
+      cache_write: 9659
+      cost: 0.1515
 ---
 # T-0035 Record progress in cluster.Up, resume an incomplete cluster, and report completeness in Status
 

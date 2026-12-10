@@ -4,10 +4,10 @@ title: S-0006 needs planning.hour_rate to work out its cost of delay
 anchor:
   path: wip/kanban/stories/S-0006-the-manifest-declares-no-lint-tier-so-flai-test-and-the-close-out-never-run.md
   item: S-0006
-status: open
-participants: [planner-S-0006]
+status: resolved
+participants: [planner-S-0006, alex]
 created: 2026-12-09T17:17:30Z
-updated: 2026-12-09T17:17:30Z
+updated: 2026-12-10T21:38:08Z
 ---
 
 # TH-0007 S-0006 needs planning.hour_rate to work out its cost of delay
@@ -30,3 +30,6 @@ Alternative: leave it unset. S-0006 then has no value, and the `cod` policy rank
 The touches, forecast, and tasks do not depend on this answer, and I am writing them now.
 
 For the operator alone: flai serve does not confirm a recommendation on this thread after orchestration.permissions.confirm_after.
+
+### 2026-12-10T21:38:08Z alex
+Resolved: S-0006 was accepted

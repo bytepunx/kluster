@@ -3,10 +3,10 @@ id: S-0009
 type: story
 nature: remediation
 title: A kluster up that stops after creating the cluster leaves it missing profile addons, which kluster status reports as running and kluster up cannot finish
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-10T06:31:10Z
-updated: 2026-12-10T20:48:32Z
+updated: 2026-12-10T21:26:49Z
 transitions:
   - to: ready
     at: 2026-12-10T20:35:55Z
@@ -14,25 +14,28 @@ transitions:
   - to: in-progress
     at: 2026-12-10T20:36:00Z
     by: agent-S-0009
+  - to: review
+    at: 2026-12-10T21:26:49Z
+    by: agent-S-0009
 tags: [kluster-lib]
-touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh, design/adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md, design/adrs/README.md, kluster-lib/addon/traefik.go]
+touches: [kluster-lib/cluster/cluster.go, kluster/cmd/status.go, kluster/cmd/up.go, docs/users/index.md, CHANGELOG.md, kluster-lib/cluster/cluster_test.go, kluster-lib/cluster/state.go, kluster-lib/cluster/state_test.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/probe.go, kluster-lib/addon/signet.go, kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go, design/system/overview.md, design/system/profiles-and-addons.md, scripts/cluster.sh, design/adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md, design/adrs/README.md, kluster-lib/addon/traefik.go, kluster-lib/cluster/lock.go, kluster/cmd/status_test.go, kluster-lib/addon/argocd.go, kluster-lib/addon/certmanager.go, kluster-lib/addon/clickhouse.go, kluster-lib/addon/dex.go, kluster-lib/addon/observability.go, kluster-lib/addon/postgres.go, kluster-lib/addon/rabbitmq.go, kluster-lib/addon/spire.go, kluster-lib/addon/tracing.go, design/issues/I-0006-the-cluster-tier-s-rabbitmq-credential-check-fails-intermittently-because-the.md, design/issues/summary.md]
 agent:
   harness: claude-code
 usage:
   source: log
-  seconds: 753
-  estimated: true
-  priced_by: estimate
+  seconds: 3056
+  priced_by: harness
   turns:
     - day: 2026-12-10
-      work: 8
+      test_runs: 4
+      work: 21
   models:
     - model: claude-opus-5-5
-      input: 54
-      output: 227
-      cache_read: 3300905
-      cache_write: 251747
-      cost: 1.4076
+      input: 96
+      output: 63702
+      cache_read: 8287450
+      cache_write: 347031
+      cost: 5.4433
   strategic:
     - kind: planner
       seconds: 877
@@ -45,15 +48,15 @@ usage:
           cache_write: 216037
           cost: 2.9954
     - kind: orchestrator
-      seconds: 17
+      seconds: 23
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 15
-          output: 91
-          cache_read: 322978
-          cache_write: 155211
-          cost: 0.469
+          input: 21
+          output: 132
+          cache_read: 459451
+          cache_write: 218331
+          cost: 0.6778
 forecast:
   duration: 2h
   delivery: 2026-12-11T00:38:00Z
@@ -79,11 +82,11 @@ finalized:
 Make a half-made cluster visible, and make it possible to finish it without destroying it.
 
 ## Acceptance criteria
-- [ ] `kluster status` reports each cluster as complete or incomplete. For an incomplete one it names the profile addons that are not installed and Ready, and whether the profiles' `Configure` ran. This holds whether `Up` failed on an addon or the process was killed partway.
-- [ ] `kluster up` against an existing kluster-managed cluster that is incomplete installs the missing addons in dependency order, waits for each to be Ready, and runs the profiles' `Configure`. It does not refuse because the cluster exists, and it does not touch addons that are already Ready. A complete cluster still makes `kluster up` refuse as today.
-- [ ] The guidance printed when `Up` fails after the cluster is created names the resume path as well as `kluster down`.
-- [ ] Tests in `kluster-lib/cluster` that need no real cluster cover both paths: an `Up` that stops after one addon leaves an incomplete cluster with that addon named missing, and a resumed `Up` completes it.
-- [ ] docs/users/index.md and the changelog's Unreleased section describe the incomplete state and how to finish it.
+- [x] `kluster status` reports each cluster as complete or incomplete. For an incomplete one it names the profile addons that are not installed and Ready, and whether the profiles' `Configure` ran. This holds whether `Up` failed on an addon or the process was killed partway.
+- [x] `kluster up` against an existing kluster-managed cluster that is incomplete installs the missing addons in dependency order, waits for each to be Ready, and runs the profiles' `Configure`. It does not refuse because the cluster exists, and it does not touch addons that are already Ready. A complete cluster still makes `kluster up` refuse as today.
+- [x] The guidance printed when `Up` fails after the cluster is created names the resume path as well as `kluster down`.
+- [x] Tests in `kluster-lib/cluster` that need no real cluster cover both paths: an `Up` that stops after one addon leaves an incomplete cluster with that addon named missing, and a resumed `Up` completes it.
+- [x] docs/users/index.md and the changelog's Unreleased section describe the incomplete state and how to finish it.
 
 ## Tasks
 - T-0032 Add the cluster state marker, a ConfigMap holding how far kluster up got

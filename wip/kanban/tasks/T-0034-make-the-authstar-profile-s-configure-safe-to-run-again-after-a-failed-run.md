@@ -23,16 +23,16 @@ tags: [kluster-lib]
 touches: [kluster-lib/profile/authstar.go, kluster-lib/profile/authstar_services.go, kluster-lib/profile/authstar_services_test.go]
 usage:
   source: log
-  seconds: 734
+  seconds: 735
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 13
-      output: 36
-      cache_read: 868920
-      cache_write: 30633
-      cost: 0.3564
+      input: 11
+      output: 7124
+      cache_read: 926801
+      cache_write: 38809
+      cost: 0.6087
 ---
 # T-0034 Make the authstar profile's Configure safe to run again after a failed run
 

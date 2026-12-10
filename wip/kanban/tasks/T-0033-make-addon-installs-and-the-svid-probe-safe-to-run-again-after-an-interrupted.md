@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 734
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 15
-      output: 76
-      cache_read: 1116774
-      cache_write: 69409
-      cost: 0.47
+      input: 14
+      output: 9394
+      cache_read: 1222111
+      cache_write: 51175
+      cost: 0.8027
 ---
 # T-0033 Make addon installs and the SVID probe safe to run again after an interrupted run
 

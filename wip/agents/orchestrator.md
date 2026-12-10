@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 17.8383
-accrued_seconds: 955
-tasks_completed: 78
-last_run: 2026-12-10T20:49:04Z
+accrued_cost: 18.6186
+accrued_seconds: 994
+tasks_completed: 82
+last_run: 2026-12-10T21:27:42Z
 ---
 
 # Orchestrator activity
@@ -557,6 +557,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 11
 - Cost: 0.1963 USD, estimated
+
+### 2026-12-10T20:59:39Z
+
+- Summary: Took no action on S-0006's move to review or on ready-empty: system-flow.yaml has no orchestration block, so every permission is off (accept_reviews and promote_to_ready among them). S-0006's close-out passed at its branch head 69d63f34962d; TH-0007 and TH-0009, open on it, hold its acceptance and are the operator's. promote_candidates lists no backlog stories.
+- Items: S-0006
+- Seconds: 7
+- Cost: 0.2083 USD, estimated
+
+### 2026-12-10T20:59:52Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.1828 USD, estimated
+
+### 2026-12-10T21:27:29Z
+
+- Summary: S-0009 is in review with its close-out passed at 4c0b1245790d, its branch head. Took no action: system-flow.yaml sets no orchestration.permissions, so accept_reviews and answer_threads are off. Acceptance is the operator's, and TH-0017 is open on the story.
+- Items: S-0009
+- Seconds: 6
+- Cost: 0.2088 USD, estimated
+
+### 2026-12-10T21:27:42Z
+
+- Summary: S-0009 is ready for you to accept, but I can't do it: `system-flow.yaml` sets no `orchestration.permissions`, so all of mine are off. I changed nothing and logged the decision.
+- Items: none
+- Seconds: 13
+- Cost: 0.1804 USD, estimated
 
 ## Refusals
 

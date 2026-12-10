@@ -3,16 +3,37 @@ id: T-0038
 type: task
 nature: improvement
 title: Kill and resume a kluster up in the cluster test tier
-status: backlog
+status: done
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:40Z
-updated: 2026-12-10T20:24:40Z
-transitions: []
+updated: 2026-12-10T21:25:54Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:52:54Z
+    by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T20:52:54Z
+    by: agent-S-0009
+  - to: done
+    at: 2026-12-10T21:25:54Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster]
-touches: [scripts/cluster.sh]
+touches: [scripts/cluster.sh, kluster-lib/addon/argocd.go, kluster-lib/addon/certmanager.go, kluster-lib/addon/clickhouse.go, kluster-lib/addon/dex.go, kluster-lib/addon/observability.go, kluster-lib/addon/postgres.go, kluster-lib/addon/rabbitmq.go, kluster-lib/addon/release.go, kluster-lib/addon/release_test.go, kluster-lib/addon/signet.go, kluster-lib/addon/spire.go, kluster-lib/addon/tracing.go, kluster-lib/addon/traefik.go]
 after: [T-0034, T-0036]
+usage:
+  source: log
+  seconds: 1980
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 27
+      output: 18233
+      cache_read: 2372000
+      cache_write: 99326
+      cost: 1.558
 ---
 # T-0038 Kill and resume a kluster up in the cluster test tier
 

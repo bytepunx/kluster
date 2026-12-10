@@ -3,16 +3,37 @@ id: T-0037
 type: task
 nature: improvement
 title: Describe the incomplete state and the resume in the user guide, changelog, and design
-status: backlog
+status: done
 parent: S-0009
 owner: alex
 created: 2026-12-10T20:24:34Z
-updated: 2026-12-10T20:24:34Z
-transitions: []
+updated: 2026-12-10T20:53:36Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:52:54Z
+    by: agent-S-0009
+  - to: in-progress
+    at: 2026-12-10T20:52:54Z
+    by: agent-S-0009
+  - to: done
+    at: 2026-12-10T20:53:36Z
+    by: agent-S-0009
 stream: S-0009
 tags: [kluster, kluster-lib]
 touches: [docs/users/index.md, CHANGELOG.md, design/system/overview.md, design/system/profiles-and-addons.md]
 after: [T-0036]
+usage:
+  source: log
+  seconds: 42
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-opus-5-5
+      input: 3
+      output: 1859
+      cache_read: 241913
+      cache_write: 10130
+      cost: 0.1589
 ---
 # T-0037 Describe the incomplete state and the resume in the user guide, changelog, and design
 

@@ -6,7 +6,7 @@ title: flai manifest set tests drops the comments in the tests block
 status: review
 owner: alex
 created: 2026-12-10T21:38:08Z
-updated: 2026-12-10T23:06:12Z
+updated: 2026-12-10T23:08:26Z
 transitions:
   - to: ready
     at: 2026-12-10T23:03:07Z
@@ -17,6 +17,12 @@ transitions:
   - to: review
     at: 2026-12-10T23:06:12Z
     by: agent-S-0011
+  - to: in-progress
+    at: 2026-12-10T23:07:31Z
+    by: alex
+  - to: review
+    at: 2026-12-10T23:08:26Z
+    by: agent-S-0011
 tags: []
 topics: [tooling]
 touches: [design/conventions/tooling.md, design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md, design/issues/summary.md]
@@ -24,19 +30,19 @@ agent:
   harness: claude-code
 usage:
   source: log
-  seconds: 183
+  seconds: 237
   priced_by: harness
   turns:
     - day: 2026-12-10
-      hand_edits: 1
-      work: 16
+      hand_edits: 2
+      work: 20
   models:
     - model: claude-opus-5-5
-      input: 40
-      output: 6975
-      cache_read: 1787648
-      cache_write: 111427
-      cost: 1.3886
+      input: 52
+      output: 9293
+      cache_read: 2567507
+      cache_write: 121902
+      cost: 1.6748
   strategic:
     - kind: planner
       seconds: 799
@@ -49,15 +55,15 @@ usage:
           cache_write: 235292
           cost: 4.2611
     - kind: orchestrator
-      seconds: 20
+      seconds: 35
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 20
-          output: 129
-          cache_read: 432204
-          cache_write: 172506
-          cost: 0.6612
+          input: 35
+          output: 236
+          cache_read: 759889
+          cache_write: 311081
+          cost: 1.1955
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -93,7 +99,7 @@ Cost of delay inputs set by flai from I-0005. time_lost_per_cycle 1m: 1m per occ
 
 ### Criterion 1 is unticked
 
-flai 1.115.56 still drops the comments: a run on a scratch copy of `system-flow.yaml` lost all five inside the list. kluster only avoids it, by the rule in `design/conventions/tooling.md`. No test fits, since the code is flai's. Whether that meets the criterion is the operator's call, asked on TH-0019.
+flai 1.115.56 still drops the comments: a run on a scratch copy of `system-flow.yaml` lost all five inside the list. kluster only avoids it, by the rule in `design/conventions/tooling.md`. No test fits, since the code is flai's. Whether that meets the criterion is the operator's call, asked on TH-0019 and explained on TH-0022.
 
 ### Planning
 
@@ -114,3 +120,4 @@ No folder touch, and no `after`: this story reads no output of another open stor
 Forecast: 5m, from `flai forecast` with these touches, kept. S-0005, a like story of one rule and an issue close, took 2 minutes from start to review.
 
 Cost of delay: no value. `flai cod S-0011` needs `planning.hour_rate`, asked on TH-0019. The input, 1m, is flai's and left as it was.
+- 2026-12-10T23:07:31Z: moved to in-progress: Either explain missing criteria to operator or resolve missing check.

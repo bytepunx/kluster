@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-opus-5-5
-      input: 7
-      output: 1165
-      cache_read: 298561
-      cache_write: 18610
-      cost: 0.2319
+      input: 6
+      output: 1096
+      cache_read: 302795
+      cache_write: 14376
+      cost: 0.1975
 ---
 # T-0040 Add a project rule to edit the manifest's tests block by hand, not with flai manifest set tests
 

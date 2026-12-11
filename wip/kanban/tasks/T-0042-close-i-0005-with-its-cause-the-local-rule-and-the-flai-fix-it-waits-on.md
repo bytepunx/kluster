@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-opus-5-5
       input: 2
-      output: 424
-      cache_read: 108686
-      cache_write: 6775
-      cost: 0.0844
+      output: 399
+      cache_read: 110227
+      cache_write: 5233
+      cost: 0.0719
 ---
 # T-0042 Close I-0005 with its cause, the local rule, and the flai fix it waits on
 

@@ -24,6 +24,17 @@ jobs:
           echo "$HOME/.flai/bin" >> "$GITHUB_PATH"
       - name: Check standard conformance
         run: flai check --strict
+      # The tools the tiers below need and the runner lacks: the workspace's Go
+      # and, for the lint tier, the golangci-lint ci.yml pins.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: kluster-lib/go.mod
+          cache-dependency-path: '**/go.sum'
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with:
+          version: v2.12.2
+          install-only: true
       # The suites design/workflows/board.md's verify_at names for ci, from
       # the tiers in system-flow.yaml's tests. Add a check as a tier there,
       # not as a step here.

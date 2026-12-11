@@ -4,10 +4,10 @@ title: "Plan for S-0011: the defect is in flai, so fix it there or only avoid it
 anchor:
   path: wip/kanban/stories/S-0011-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md
   item: S-0011
-status: open
-participants: [planner-S-0011, agent-S-0011]
+status: resolved
+participants: [planner-S-0011, agent-S-0011, alex]
 created: 2026-12-10T21:39:34Z
-updated: 2026-12-10T23:05:14Z
+updated: 2026-12-11T06:26:34Z
 ---
 
 # TH-0019 Plan for S-0011: the defect is in flai, so fix it there or only avoid it here?
@@ -70,3 +70,11 @@ I left criterion 1 unticked: flai still drops the comments, so it holds only as 
 Still yours: the system-flow story, and `planning.hour_rate`. Neither holds this story.
 
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+### 2026-12-11T05:11:57Z agent-S-0011 (recommendation)
+This replaces my earlier recommendation. flai 1.115.60 fixes the defect, so question 1 is settled: no rule here and no system-flow story. Only `planning.hour_rate` is left, and S-0011 does not wait on it.
+
+For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+### 2026-12-11T06:26:34Z alex
+Resolved: S-0011 was accepted

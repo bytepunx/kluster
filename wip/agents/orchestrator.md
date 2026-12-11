@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 22.3852
-accrued_seconds: 1218
-tasks_completed: 102
-last_run: 2026-12-10T23:09:27Z
+accrued_cost: 23.9387
+accrued_seconds: 1337
+tasks_completed: 110
+last_run: 2026-12-11T05:14:00Z
 ---
 
 # Orchestrator activity
@@ -725,6 +725,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.1797 USD, estimated
+
+### 2026-12-11T02:37:02Z
+
+- Summary: Left S-0011 in review: its close-out passed at 479401a, but system-flow.yaml sets no orchestration.permissions, so accept_reviews is off and acceptance is the operator's. Criterion 1 unticked and TH-0019 open also hold it; no thread opened, since TH-0019 already asks.
+- Items: S-0011, TH-0019
+- Seconds: 7
+- Cost: 0.2191 USD, estimated
+
+### 2026-12-11T02:37:15Z
+
+- Summary: S-0011 stays in review, and accepting it is up to you. Its close-out passed at 479401a, the head of its branch, but `system-flow.yaml` sets no `orchestration.permissions`, so `accept_reviews` is off and I can't accept it.
+- Items: none
+- Seconds: 13
+- Cost: 0.2315 USD, estimated
+
+### 2026-12-11T04:43:32Z
+
+- Summary: Left S-0011 in review: its close-out passed at 3a18d597a807, the branch's head, but system-flow.yaml sets no orchestration block, so accept_reviews is off and acceptance is the operator's; criterion 1 is unticked and TH-0019 awaits the operator. No policy figure applies.
+- Items: S-0011
+- Seconds: 7
+- Cost: 0.2200 USD, estimated
+
+### 2026-12-11T04:44:20Z
+
+- Summary: S-0011 stays in review: its close-out passed at the branch's head, `3a18d597a807`, but I may not accept it. `system-flow.yaml` has no `orchestration` block, so `accept_reviews` is off.
+- Items: none
+- Seconds: 48
+- Cost: 0.1694 USD, estimated
+
+### 2026-12-11T05:12:44Z
+
+- Summary: Left TH-0023 and TH-0019 for the operator: system-flow.yaml has no orchestration block, so answer_threads, plan_backlog_stories, and every other permission are off. TH-0023 asks nothing; TH-0019 holds an operator-only recommendation pending, with only planning.hour_rate left to decide. Nothing to plan, finalize, or promote.
+- Items: TH-0023, TH-0019, S-0011
+- Seconds: 7
+- Cost: 0.2069 USD, estimated
+
+### 2026-12-11T05:12:59Z
+
+- Summary: I left both threads for you. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `answer_threads`.
+- Items: none
+- Seconds: 15
+- Cost: 0.1175 USD, estimated
+
+### 2026-12-11T05:13:45Z
+
+- Summary: Left S-0011 in review: system-flow.yaml sets no orchestration.permissions, so accept_reviews and answer_threads are off and acceptance is the operator's. Its close-out passed at the branch head afdf95d54a51; TH-0019 on it is open and awaits the operator, which the queue lists as its blocker.
+- Items: S-0011
+- Seconds: 7
+- Cost: 0.2247 USD, estimated
+
+### 2026-12-11T05:14:00Z
+
+- Summary: S-0011 is left in review: accepting it is yours, because `system-flow.yaml` sets no `orchestration.permissions`, so `accept_reviews` is off.
+- Items: none
+- Seconds: 15
+- Cost: 0.1644 USD, estimated
 
 ## Refusals
 

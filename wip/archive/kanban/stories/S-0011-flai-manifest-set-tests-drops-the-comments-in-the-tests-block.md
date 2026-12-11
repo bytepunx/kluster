@@ -3,10 +3,10 @@ id: S-0011
 type: story
 nature: remediation
 title: flai manifest set tests drops the comments in the tests block
-status: review
+status: done
 owner: alex
 created: 2026-12-10T21:38:08Z
-updated: 2026-12-10T23:08:26Z
+updated: 2026-12-11T06:26:34Z
 transitions:
   - to: ready
     at: 2026-12-10T23:03:07Z
@@ -23,26 +23,38 @@ transitions:
   - to: review
     at: 2026-12-10T23:08:26Z
     by: agent-S-0011
+  - to: in-progress
+    at: 2026-12-11T05:11:21Z
+    by: alex
+  - to: review
+    at: 2026-12-11T05:13:04Z
+    by: agent-S-0011
+  - to: done
+    at: 2026-12-11T06:26:34Z
+    by: alex
 tags: []
 topics: [tooling]
-touches: [design/conventions/tooling.md, design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md, design/issues/summary.md]
+touches: [design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md, design/issues/summary.md]
 agent:
   harness: claude-code
 usage:
   source: log
-  seconds: 237
+  seconds: 338
   priced_by: harness
   turns:
     - day: 2026-12-10
       hand_edits: 2
       work: 20
+    - day: 2026-12-11
+      hand_edits: 1
+      work: 9
   models:
     - model: claude-opus-5-5
-      input: 52
-      output: 9293
-      cache_read: 2567507
-      cache_write: 121902
-      cost: 1.6748
+      input: 74
+      output: 13733
+      cache_read: 4048984
+      cache_write: 261377
+      cost: 3.1758
   strategic:
     - kind: planner
       seconds: 799
@@ -55,15 +67,15 @@ usage:
           cache_write: 235292
           cost: 4.2611
     - kind: orchestrator
-      seconds: 35
+      seconds: 63
       estimated: true
       models:
         - model: claude-opus-5-5
-          input: 35
-          output: 236
-          cache_read: 759889
-          cache_write: 311081
-          cost: 1.1955
+          input: 59
+          output: 377
+          cache_read: 1251014
+          cache_write: 555018
+          cost: 2.0662
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1m
@@ -86,20 +98,21 @@ finalized:
 This story remediates [I-0005](../../../design/issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md), "flai manifest set tests drops the comments in the tests block". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0005 describes no longer occurs, with a test that reproduces it where one fits
+- [x] The cause I-0005 describes no longer occurs, with a test that reproduces it where one fits
 - [x] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
 
 ## Tasks
 - T-0040 Add a project rule to edit the manifest's tests block by hand, not with flai manifest set tests
 - T-0042 Close I-0005 with its cause, the local rule, and the flai fix it waits on
+- T-0043 Remove the tests-block rule and correct I-0005, flai 1.115.60 keeping the comments
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0005. time_lost_per_cycle 1m: 1m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-10T20:52:21Z, 0 days before this story; under one cycle counts as one).
 
-### Criterion 1 is unticked
+### Criterion 1
 
-flai 1.115.56 still drops the comments: a run on a scratch copy of `system-flow.yaml` lost all five inside the list. kluster only avoids it, by the rule in `design/conventions/tooling.md`. No test fits, since the code is flai's. Whether that meets the criterion is the operator's call, asked on TH-0019 and explained on TH-0022.
+Met by flai 1.115.60, which keeps the comments: checked on a scratch copy of `system-flow.yaml`, as I-0005 records. 1.115.56 dropped them. No test is kept here, since the code is flai's. The Planning notes below predate that release, and the rule they propose was removed.
 
 ### Planning
 
@@ -121,3 +134,4 @@ Forecast: 5m, from `flai forecast` with these touches, kept. S-0005, a like stor
 
 Cost of delay: no value. `flai cod S-0011` needs `planning.hour_rate`, asked on TH-0019. The input, 1m, is flai's and left as it was.
 - 2026-12-10T23:07:31Z: moved to in-progress: Either explain missing criteria to operator or resolve missing check.
+- 2026-12-11T05:11:21Z: moved to in-progress: Try again with the latest deployed flai - 1.115.60

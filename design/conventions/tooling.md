@@ -1,6 +1,6 @@
 ---
 title: Tooling
-updated: 2026-12-10
+updated: 2026-11-13
 audience: agent
 order: 90
 status: active
@@ -40,5 +40,3 @@ Use the project's tools for the project's data. The tools keep the standard true
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
-
-- Change the `tests` block of `system-flow.yaml` with `Edit`, then run `flai check --strict`. Never change it with `flai manifest set tests=<json>` or a dashboard panel that runs it: flai 1.115.56 rewrites the whole list and drops every comment inside it ([I-0005](../issues/I-0005-flai-manifest-set-tests-drops-the-comments-in-the-tests-block.md)). Remove this rule once a flai release keeps them.

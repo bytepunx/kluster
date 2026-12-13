@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/bytepunx/kluster-lib/provider"
@@ -111,5 +112,97 @@ func TestState_Completeness(t *testing.T) {
 				t.Errorf("complete = %v, want %v", got, want)
 			}
 		})
+	}
+}
+
+func dexConfig() provider.ClusterConfig {
+	return provider.ClusterConfig{
+		Name:     "t1",
+		Profiles: []string{"p"},
+		Dex: provider.DexConfig{
+			RedirectURIs: []string{"https://app.example.test/callback"},
+			StaticUsers: []provider.DexStaticUser{
+				{Email: "smoke@example.test", Password: "smoke"},
+			},
+		},
+	}
+}
+
+func TestStateConfig_DexEquality(t *testing.T) {
+	recorded := newState(dexConfig(), nil, nil).Config
+	cases := []struct {
+		name   string
+		change func(*provider.ClusterConfig)
+		equal  bool
+	}{
+		{"same settings", func(*provider.ClusterConfig) {}, true},
+		{"changed redirect URI", func(c *provider.ClusterConfig) {
+			c.Dex.RedirectURIs = []string{"https://other.example.test/callback"}
+		}, false},
+		{"changed user password", func(c *provider.ClusterConfig) {
+			c.Dex.StaticUsers = []provider.DexStaticUser{{Email: "smoke@example.test", Password: "other"}}
+		}, false},
+		{"added user", func(c *provider.ClusterConfig) {
+			c.Dex.StaticUsers = append(c.Dex.StaticUsers, provider.DexStaticUser{Email: "b@example.test", Password: "b"})
+		}, false},
+		{"no dex settings", func(c *provider.ClusterConfig) { c.Dex = provider.DexConfig{} }, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := dexConfig()
+			tc.change(&cfg)
+			if got := recorded.equal(newState(cfg, nil, nil).Config); got != tc.equal {
+				t.Errorf("equal = %v, want %v", got, tc.equal)
+			}
+		})
+	}
+}
+
+func TestState_DexRoundTripKeepsPasswordAsGiven(t *testing.T) {
+	ctx := context.Background()
+	client := fake.NewClientset()
+	s := newState(dexConfig(), []string{"dex"}, []string{"p"})
+	if err := WriteState(ctx, client, s); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	got, err := ReadState(ctx, client)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if !got.Config.equal(newState(dexConfig(), nil, nil).Config) {
+		t.Errorf("read %+v, want it equal to the config it was written from", got.Config.Dex)
+	}
+	if u := got.Config.Dex.StaticUsers[0]; u.Password != "smoke" || u.Hash != "" {
+		t.Errorf("user = %+v, want the password as given and no hash", u)
+	}
+}
+
+func TestReadState_MarkerWithoutDexMatchesNoDexSettings(t *testing.T) {
+	old := `{"version":1,"config":{"profiles":["p"],"addons":null,"trustDomain":"dev.cluster.local","postgresResourcesPreset":""},` +
+		`"addons":[{"name":"a","installed":true,"ready":false}],"profiles":[{"name":"p","configured":false}]}`
+	client := fake.NewClientset(&corev1.ConfigMap{
+		ObjectMeta: metav1.ObjectMeta{Name: StateConfigMap, Namespace: StateNamespace},
+		Data:       map[string]string{stateKey: old},
+	})
+	got, err := ReadState(context.Background(), client)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	want := newState(provider.ClusterConfig{Name: "t1", Profiles: []string{"p"}}, nil, nil).Config
+	if !got.Config.equal(want) {
+		t.Errorf("recorded %+v, want it equal to a config with no Dex settings", got.Config)
+	}
+	want.Dex = &StateDex{}
+	if !got.Config.equal(want) {
+		t.Error("an empty Dex record should equal an absent one")
+	}
+}
+
+func TestStateConfig_UpCommandNamesKlusterYAMLForDex(t *testing.T) {
+	if got := newState(dexConfig(), nil, nil).Config.upCommand("t1"); !strings.Contains(got, "dex block of kluster.yaml") {
+		t.Errorf("upCommand = %q, want it to name the dex block of kluster.yaml", got)
+	}
+	if got := testState().Config.upCommand("t1"); strings.Contains(got, "dex") {
+		t.Errorf("upCommand = %q, want no mention of dex without Dex settings", got)
 	}
 }

@@ -43,6 +43,51 @@ type StateConfig struct {
 	Addons                  []string `json:"addons"`
 	TrustDomain             string   `json:"trustDomain"`
 	PostgresResourcesPreset string   `json:"postgresResourcesPreset"`
+	// Dex is omitted from markers of clusters made with no Dex settings, and
+	// is absent from markers written before kluster recorded it.
+	Dex *StateDex `json:"dex,omitempty"`
+}
+
+// StateDex records the Dex settings a cluster was made with, as kluster.yaml
+// gave them: a password is kept as written, not hashed, because each hash
+// takes a new salt and would never compare equal on the next run.
+type StateDex struct {
+	RedirectURIs []string       `json:"redirectURIs,omitempty"`
+	StaticUsers  []StateDexUser `json:"staticUsers,omitempty"`
+}
+
+// StateDexUser records one configured Dex static user.
+type StateDexUser struct {
+	Email    string `json:"email"`
+	Hash     string `json:"hash,omitempty"`
+	Password string `json:"password,omitempty"`
+	Username string `json:"username,omitempty"`
+	UserID   string `json:"userID,omitempty"`
+}
+
+// newStateDex returns the record of d, or nil when d sets nothing.
+func newStateDex(d provider.DexConfig) *StateDex {
+	if len(d.RedirectURIs) == 0 && len(d.StaticUsers) == 0 {
+		return nil
+	}
+	s := &StateDex{RedirectURIs: slices.Clone(d.RedirectURIs)}
+	for _, u := range d.StaticUsers {
+		s.StaticUsers = append(s.StaticUsers, StateDexUser(u))
+	}
+	return s
+}
+
+// equal reports whether d and other record the same Dex settings, an absent
+// record and an empty one alike.
+func (d *StateDex) equal(other *StateDex) bool {
+	var a, b StateDex
+	if d != nil {
+		a = *d
+	}
+	if other != nil {
+		b = *other
+	}
+	return slices.Equal(a.RedirectURIs, b.RedirectURIs) && slices.Equal(a.StaticUsers, b.StaticUsers)
 }
 
 // AddonState records one addon's progress. Installed and Ready are kept apart
@@ -69,6 +114,7 @@ func newState(cfg provider.ClusterConfig, addons, profiles []string) *State {
 			Addons:                  cfg.Addons,
 			TrustDomain:             cfg.TrustDomainOrDefault(),
 			PostgresResourcesPreset: cfg.PostgresResourcesPreset,
+			Dex:                     newStateDex(cfg.Dex),
 		},
 	}
 	for _, name := range addons {
@@ -103,10 +149,13 @@ func (c StateConfig) equal(other StateConfig) bool {
 	return slices.Equal(c.Profiles, other.Profiles) &&
 		slices.Equal(c.Addons, other.Addons) &&
 		c.TrustDomain == other.TrustDomain &&
-		c.PostgresResourcesPreset == other.PostgresResourcesPreset
+		c.PostgresResourcesPreset == other.PostgresResourcesPreset &&
+		c.Dex.equal(other.Dex)
 }
 
-// upCommand returns the kluster up command line that asks for c.
+// upCommand returns the kluster up command line that asks for c. No flag
+// carries the Dex settings, so when c has any it ends in a shell comment
+// saying they come from the dex block of kluster.yaml.
 func (c StateConfig) upCommand(name string) string {
 	var b strings.Builder
 	b.WriteString("kluster up --name " + name)
@@ -121,6 +170,9 @@ func (c StateConfig) upCommand(name string) string {
 	}
 	if c.PostgresResourcesPreset != "" {
 		b.WriteString(" --postgres-preset " + c.PostgresResourcesPreset)
+	}
+	if !c.Dex.equal(nil) {
+		b.WriteString(" # with the dex block of kluster.yaml the cluster was made with")
 	}
 	return b.String()
 }

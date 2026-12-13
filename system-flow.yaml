@@ -94,3 +94,5 @@ claims:
   shared: # paths many stories change in their own sections or new files: an overlap inside one holds no story; flai shared edits them
     - design/adrs
     - design/issues
+planning:
+  hour_rate: 150

@@ -10,6 +10,11 @@
 #    the shared broker stands alone (ADR-0009): it is ready with no Signet in the cluster, and the
 #    credential in its rabbitmq-credentials Secret authenticates against the
 #    broker.
+#    The same cluster has the dex addon and a kluster.yaml whose dex block adds
+#    a redirect URI and two static users, one by password and one by hash; the
+#    killed run and the one that finishes it read the same file. It proves
+#    Dex's config holds them, and that each user, and the default user, signs
+#    in through the added redirect URI.
 #
 # Needs a running Docker daemon and network access to pull images and charts;
 # takes minutes.
@@ -106,6 +111,64 @@ up_killed() {
   esac
 }
 
+# dex_signs_in reports whether the user given by email and password signs in
+# to Dex through the authorization-code flow of the static client authstar,
+# with the redirect URI $dex_redirect: Dex must redirect there with a code. It
+# runs curl from a pod in the cluster, where Dex's issuer resolves.
+dex_signs_in() {
+  pod="dex-signin-$$-$dex_tries"
+  dex_tries=$((dex_tries + 1))
+  kctl -n dex run "$pod" --restart=Never --image=curlimages/curl:8.11.1 \
+    --env="EMAIL=$1" --env="PASSWORD=$2" --env="REDIRECT=$dex_redirect" --command -- sh -c '
+      set -u
+      base=http://dex.dex.svc.cluster.local:5556
+      jar=/tmp/jar
+      enc=$(printf %s "$REDIRECT" | sed "s/:/%3A/g; s#/#%2F#g")
+      login=$(curl -sS -L -c "$jar" -b "$jar" -o /dev/null -w "%{url_effective}" \
+        "$base/auth?client_id=authstar&redirect_uri=$enc&response_type=code&scope=openid+email&state=kluster")
+      next=$(curl -sS -c "$jar" -b "$jar" -o /dev/null -w "%{redirect_url}" \
+        --data-urlencode "login=$EMAIL" --data-urlencode "password=$PASSWORD" "$login")
+      hops=0
+      while [ -n "$next" ] && [ "$hops" -lt 5 ]; do
+        case "$next" in
+          "$REDIRECT?code="*) echo signed-in; exit 0 ;;
+        esac
+        case "$next" in /*) next="$base$next" ;; esac
+        next=$(curl -sS -c "$jar" -b "$jar" -o /dev/null -w "%{redirect_url}" "$next")
+        hops=$((hops + 1))
+      done
+      echo not-signed-in
+    ' >/dev/null
+  tries=0
+  until phase="$(kctl -n dex get pod "$pod" -o jsonpath='{.status.phase}')" &&
+    { [ "$phase" = Succeeded ] || [ "$phase" = Failed ]; }; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 180 ] || fail "the Dex sign-in pod $pod did not finish"
+    sleep 1
+  done
+  out="$(kctl -n dex logs "$pod")"
+  kctl -n dex delete pod "$pod" --wait=false >/dev/null
+  printf '%s\n' "$out" | grep -qx signed-in
+}
+
+# check_dex checks Dex's config holds the dex block of $cfg, and that its users
+# and the default user sign in through the added redirect URI.
+check_dex() {
+  echo "cluster.sh: check Dex's config holds the dex block of kluster.yaml"
+  config="$(kctl -n dex get secret dex -o jsonpath='{.data.config\.yaml}' | base64 -d)"
+  for want in "$dex_redirect" http://localhost:8080/auth/callback smoke@example.test hashed@example.test admin@example.com; do
+    printf '%s\n' "$config" | grep -qF "$want" || fail "Dex's config in Secret dex/dex does not hold $want"
+  done
+
+  echo "cluster.sh: check the static users sign in through the added redirect URI"
+  dex_signs_in smoke@example.test smoke-password || fail "smoke@example.test, given by password, does not sign in to Dex"
+  dex_signs_in hashed@example.test hashed-password || fail "hashed@example.test, given by hash, does not sign in to Dex"
+  dex_signs_in admin@example.com password || fail "the default user admin@example.com does not sign in to Dex with its documented password"
+  if dex_signs_in smoke@example.test wrong-password; then
+    fail "Dex signed smoke@example.test in with a wrong password; the sign-in check proves nothing"
+  fi
+}
+
 down() {
   echo "cluster.sh: kluster down --name $name"
   "$bin" down --name "$name" --yes
@@ -115,12 +178,31 @@ down() {
 up "kluster-it-$$-signet" --profile signet
 down
 
+# The second cluster's kluster.yaml: a dex block with one added redirect URI
+# and two users, one given by password and one by a bcrypt hash of
+# "hashed-password".
+dex_redirect=https://app.example.test/auth/callback
+dex_tries=0
+cfg="$testhome/kluster.yaml"
+cat >"$cfg" <<EOF
+dex:
+  redirect-uris:
+    - $dex_redirect
+  static-users:
+    - email: smoke@example.test
+      password: smoke-password
+    - email: hashed@example.test
+      hash: "\$2a\$10\$jknQDshvMZNFROH0rEghZ.BeaN2vUrzWOjIV3iNOC9V45OTP9ktGK"
+EOF
+
 name="kluster-it-$$-rabbitmq"
-up_killed --profile spire --addon rabbitmq
-up "$name" --profile spire --addon rabbitmq
+up_killed --config "$cfg" --profile spire --addon rabbitmq --addon dex
+up "$name" --config "$cfg" --profile spire --addon rabbitmq --addon dex
+
+check_dex
 
 echo "cluster.sh: check kluster up refuses the complete cluster"
-if out="$("$bin" up --profile spire --addon rabbitmq --name "$name" 2>&1)"; then
+if out="$("$bin" up --config "$cfg" --profile spire --addon rabbitmq --addon dex --name "$name" 2>&1)"; then
   fail "kluster up did not refuse a complete cluster"
 fi
 case "$out" in

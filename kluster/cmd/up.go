@@ -9,6 +9,7 @@ import (
 	klusterprofile "github.com/bytepunx/kluster-lib/profile"
 	"github.com/bytepunx/kluster-lib/provider"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 
 	// Trigger init() registrations in every addon and profile.
 	_ "github.com/bytepunx/kluster-lib/addon"
@@ -42,6 +43,10 @@ func runUp(cmd *cobra.Command, _ []string) error {
 	}
 	profile := stringFlag(cmd, "profile", "profile")
 	addons := stringSliceFlag(cmd, "addon", "addons")
+	dex, err := dexConfig(viper.GetViper())
+	if err != nil {
+		return err
+	}
 	cfg := provider.ClusterConfig{
 		Name:                    name,
 		K3sVersion:              stringFlag(cmd, "k3s-version", "k3s-version"),
@@ -49,6 +54,7 @@ func runUp(cmd *cobra.Command, _ []string) error {
 		Profiles:                []string{profile},
 		Addons:                  addons,
 		PostgresResourcesPreset: stringFlag(cmd, "postgres-preset", "postgres-preset"),
+		Dex:                     dex,
 	}
 	p, err := resolveProvider()
 	if err != nil {

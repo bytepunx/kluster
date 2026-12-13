@@ -2,12 +2,15 @@ package cmd
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/bytepunx/kluster-lib/provider"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -64,6 +67,52 @@ func stringSliceFlag(cmd *cobra.Command, flagName, configKey string) []string {
 	}
 	v, _ := cmd.Flags().GetStringArray(flagName)
 	return v
+}
+
+// dexFile is the dex block of kluster.yaml, keyed as the file writes it.
+type dexFile struct {
+	RedirectURIs []string        `json:"redirect-uris"`
+	StaticUsers  []dexFileStatic `json:"static-users"`
+}
+
+// dexFileStatic is one entry of the dex block's static-users.
+type dexFileStatic struct {
+	Email    string `json:"email"`
+	Hash     string `json:"hash"`
+	Password string `json:"password"`
+	Username string `json:"username"`
+	UserID   string `json:"user-id"`
+}
+
+// dexConfig reads the dex block of the config file v loaded. A file with no
+// dex block gives no Dex settings; a key the block does not take is an error.
+// kluster-lib validates the values.
+func dexConfig(v *viper.Viper) (provider.DexConfig, error) {
+	if !v.IsSet("dex") {
+		return provider.DexConfig{}, nil
+	}
+	raw, err := json.Marshal(v.Get("dex"))
+	if err != nil {
+		return provider.DexConfig{}, fmt.Errorf("read the dex block of kluster.yaml: %w", err)
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	var f dexFile
+	if err := dec.Decode(&f); err != nil {
+		return provider.DexConfig{}, fmt.Errorf("read the dex block of kluster.yaml: %w: it takes redirect-uris and static-users, "+
+			"each user email, hash or password, username, and user-id", err)
+	}
+	cfg := provider.DexConfig{RedirectURIs: f.RedirectURIs}
+	for _, u := range f.StaticUsers {
+		cfg.StaticUsers = append(cfg.StaticUsers, provider.DexStaticUser{
+			Email:    u.Email,
+			Hash:     u.Hash,
+			Password: u.Password,
+			Username: u.Username,
+			UserID:   u.UserID,
+		})
+	}
+	return cfg, nil
 }
 
 // requireName returns the cluster name from flags or config, and errors if

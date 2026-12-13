@@ -1,6 +1,6 @@
 ---
 title: Profiles and addons
-updated: 2026-12-10
+updated: 2026-12-13
 status: active
 topics: [kluster-lib]
 ---
@@ -163,7 +163,14 @@ Postgres is sized by `ClusterConfig.PostgresResourcesPreset`, set by `kluster up
 
 ### `dex`
 
-In-cluster OIDC provider exposed through a Traefik IngressRoute with TLS, with a static user and a static `authstar` client.
+In-cluster OIDC provider exposed through a Traefik IngressRoute with TLS, with in-memory storage, a static `authstar` client, and static users.
+
+The addon builds the chart's values from `ClusterConfig.Dex` in `addon/dex.go`, by marshalling Go structs, not by templating text. `kluster up` fills `ClusterConfig.Dex` from the `dex:` block of `kluster.yaml`, and no flag sets it, following [ADR-0002](../adrs/0002-kluster-lib-holds-all-automation-the-cli-is-a-thin-shell.md):
+
+- `Dex.RedirectURIs` are added to the `authstar` client after its defaults, `http://localhost:8080/auth/callback` and `http://localhost:3000/callback`, leaving out repeats.
+- `Dex.StaticUsers` are added after the default user, `admin@example.com`, whose hash is bcrypt of `password`. A user given `Password` is hashed with bcrypt at each install, so the stored hash changes from run to run. A user given `Hash` keeps it as given. A missing username is the email's local part. A missing user ID is a version 5 UUID laid out from the SHA-1 of the lower-cased email, so it is the same on every run.
+
+`ClusterConfig.Validate` refuses, before a cluster is created, a redirect URI that is not absolute, a user with no email, a repeated email or `admin@example.com`, a user with neither or both of hash and password, and a hash that is not a 60-character bcrypt hash. The cluster's state marker records the Dex settings as `kluster.yaml` gives them, passwords included, not their hashes, so a resumed `kluster up` compares them stably ([ADR-0012](../adrs/0012-kluster-keeps-a-cluster-s-progress-in-the-cluster-in-a-configmap-in-kube-system.md)). The user-facing keys are in [docs/users/index.md](../../docs/users/index.md#dex-settings).
 
 ### `argocd`
 

@@ -1,6 +1,6 @@
 ---
 title: Users guide
-updated: 2026-12-10
+updated: 2026-12-13
 status: active
 ---
 
@@ -48,6 +48,13 @@ addons:
   - observability
 # Postgres sizing, for profiles that install it; see "Postgres sizing" below
 postgres-preset: small
+# Dex settings, for profiles that install Dex; see "Dex settings" below
+dex:
+  redirect-uris:
+    - https://app.example.test/auth/callback
+  static-users:
+    - email: smoke@example.test
+      password: smoke-password
 ```
 
 With this file in place, `kluster up`, `kluster down`, and `kluster use` all work without arguments. CLI flags always override the file.
@@ -175,6 +182,27 @@ The `postgres` addon sizes its primary with the Bitnami chart's `primary.resourc
 
 Any other value fails `kluster up` before a cluster is created, with the list of valid presets. To get the chart's `nano` under `authstar`, set `--postgres-preset nano`.
 
+### Dex settings
+
+The `dex` addon gives Dex one static OIDC client, `authstar`, and one static user, `admin@example.com` with the password `password`. The `dex:` block of `kluster.yaml` adds to these defaults. It never replaces them.
+
+| Key | What it does |
+|---|---|
+| `redirect-uris` | Absolute URLs added to the `authstar` client's redirect URIs, after the defaults `http://localhost:8080/auth/callback` and `http://localhost:3000/callback` |
+| `static-users` | Users added to Dex's password database, after `admin@example.com` |
+
+Each entry of `static-users` takes these keys:
+
+| Key | Required | What it does |
+|---|---|---|
+| `email` | yes | The user's email, which they sign in with. It may not be `admin@example.com` or repeat another entry's. |
+| `password` | one of `password` and `hash` | A password kluster hashes with bcrypt when it installs Dex |
+| `hash` | one of `password` and `hash` | A 60-character bcrypt hash of the password, used as given |
+| `username` | no | The user's name in Dex. Defaults to the part of the email before `@`. |
+| `user-id` | no | The user's ID in Dex. Defaults to an ID derived from the email, the same on every run. |
+
+No flag sets these. They live in `kluster.yaml`, so every `kluster up` that reads the file applies them again. A cluster's [state marker](#finishing-an-incomplete-cluster) records them, so finishing an incomplete cluster compares them like any other setting. `kluster up` fails before a cluster is created when a URI is not absolute, a user has neither or both of `password` and `hash`, a hash is not a valid bcrypt hash, or the block holds a key it does not know.
+
 ### Optional addons
 
 Any profile accepts `--addon` flags for opt-in components. `observability` and `tracing` are addon *groups* (themselves backed by a profile) rather than a single addon — `--addon` resolves either kind by name:
@@ -217,7 +245,7 @@ These addons install with a fixed, well-known credential. This is fine for a dis
 |---|---|---|
 | RabbitMQ | Random per cluster | Generated on every `kluster up` and stored in the Secret `rabbitmq/rabbitmq-credentials`; see [Connecting to RabbitMQ](#optional-addons) |
 | Grafana | `admin` / `admin` | |
-| Dex | `admin@example.com` / `password` | Static user for OIDC flow testing |
+| Dex | `admin@example.com` / `password` | Static user for OIDC flow testing; add your own with [Dex settings](#dex-settings) |
 | Dex OAuth client | `authstar` / `authstar-dev-secret` | Fixed — AuthStar's config depends on this exact value |
 | ArgoCD | `admin` / `kluster-admin` | UI at `argocd.<trust-domain>` |
 

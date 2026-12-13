@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-09T18:19:56Z
-updated: 2026-12-13T11:10:33Z
+updated: 2026-12-13T11:55:15Z
 ---
 
 # TH-0013 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -158,3 +158,12 @@ The list changed. No story in ready can start, no backlog story can be promoted,
 This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
 
 The backlog holds no story that is not in ready: write or plan one to start work again.
+
+### 2026-12-13T11:55:15Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 2 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0013 flai check finds `roles.baseline` outside the story at close-out: a draft; finalize it.

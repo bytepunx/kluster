@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 23.9387
-accrued_seconds: 1337
-tasks_completed: 110
-last_run: 2026-12-11T05:14:00Z
+accrued_cost: 27.1366
+accrued_seconds: 1508
+tasks_completed: 120
+last_run: 2026-12-13T11:34:02Z
 ---
 
 # Orchestrator activity
@@ -782,6 +782,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Seconds: 15
 - Cost: 0.1644 USD, estimated
 
+### 2026-12-13T10:43:09Z
+
+- Summary: Left TH-0024 (S-0012 plan and cost of delay inputs) to the operator: system-flow.yaml has no orchestration block, so plan_backlog_stories, answer_threads, and set_cost_of_delay are all off; took no action.
+- Items: S-0012
+- Seconds: 14
+- Cost: 0.4264 USD, estimated
+
+### 2026-12-13T10:43:25Z
+
+- Summary: I didn't act on TH-0024. It's still open and waiting for you.
+- Items: none
+- Seconds: 16
+- Cost: 0.0964 USD, estimated
+
+### 2026-12-13T10:44:09Z
+
+- Summary: Left TH-0025 (planning.hour_rate unset for S-0012's cost of delay) to the operator: system-flow.yaml has no orchestration block, so answer_threads and every other permission are off; the thread is also marked for the operator alone.
+- Items: TH-0025, S-0012
+- Seconds: 13
+- Cost: 0.4136 USD, estimated
+
+### 2026-12-13T10:44:23Z
+
+- Summary: I left TH-0025 alone, and it still needs your answer.
+- Items: none
+- Seconds: 14
+- Cost: 0.0624 USD, estimated
+
+### 2026-12-13T11:05:05Z
+
+- Summary: No action on TH-0025 or the S-0012 plan: system-flow.yaml has no orchestration block, so answer_threads and plan_backlog_stories are off. TH-0025 is the operator's; they answered it (D-0007), and the planner has since valued S-0012 at 75 USD/week. S-0012 is already in progress.
+- Items: S-0012
+- Seconds: 16
+- Cost: 0.5014 USD, estimated
+
+### 2026-12-13T11:05:23Z
+
+- Summary: I took no action on either reason. `system-flow.yaml` has no `orchestration` block, so every orchestrator permission is off, including `answer_threads` and `plan_backlog_stories`.
+- Items: none
+- Seconds: 18
+- Cost: 0.1645 USD, estimated
+
+### 2026-12-13T11:12:25Z
+
+- Summary: Left S-0012 in review for the operator: accept_reviews is off (flai guard refused the accept dry run). Status for the operator: close-out job S-0012-20261213T111127Z is running at head aac19bf5; criteria 1, 2, 4 are unticked because they need a live cluster, as the story's notes say.
+- Items: S-0012
+- Seconds: 22
+- Cost: 0.6910 USD, estimated
+
+### 2026-12-13T11:12:43Z
+
+- Summary: I did not accept S-0012, and it is still in review waiting for you. The `accept_reviews` permission is off: `system-flow.yaml` has no `orchestration` block, and flai guard refused even the preview of the acceptance.
+- Items: none
+- Seconds: 18
+- Cost: 0.0755 USD, estimated
+
+### 2026-12-13T11:33:44Z
+
+- Summary: Left S-0012 in review for the operator: its close-out passed at the branch head e049034e, but system-flow.yaml has no orchestration block, so accept_reviews is off, and flai guard refused accept even as a dry run. Publish is off too, so no release evaluation.
+- Items: S-0012
+- Seconds: 22
+- Cost: 0.6887 USD, estimated
+
+### 2026-12-13T11:34:02Z
+
+- Summary: I didn't accept S-0012. It stays in review for you to accept.
+- Items: none
+- Seconds: 18
+- Cost: 0.0780 USD, estimated
+
 ## Refusals
 
 ### 2026-12-09T16:52:46Z
@@ -902,4 +972,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 ### 2026-12-10T22:11:13Z
 
 - Call: `accept S-0009`
+- Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-13T10:43:04Z
+
+- Call: `flai manifest get orchestration`
+- Needs: none
+
+### 2026-12-13T10:44:03Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-12-13T11:12:14Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-12-13T11:12:22Z
+
+- Call: `accept S-0012`
+- Needs: orchestration.permissions.accept_reviews
+
+### 2026-12-13T11:33:34Z
+
+- Call: `flai config show`
+- Needs: none
+
+### 2026-12-13T11:33:40Z
+
+- Call: `accept S-0012`
 - Needs: orchestration.permissions.accept_reviews
